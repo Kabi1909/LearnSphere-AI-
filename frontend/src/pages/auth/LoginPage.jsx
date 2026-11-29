@@ -1,5 +1,6 @@
 import {
   AlertCircle,
+  ArrowLeft,
   Award,
   BarChart3,
   BookOpen,
@@ -169,15 +170,24 @@ export default function LoginPage() {
 
       {/* Right Form Panel */}
       <div className="lg:col-span-7 xl:col-span-6 flex flex-col justify-center items-center px-4 sm:px-8 py-12">
-        <div className="w-full max-w-md space-y-6">
-          <Link to="/" className="lg:hidden flex items-center justify-center gap-2.5">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-sm">
-              <GraduationCap className="h-6 w-6" />
-            </div>
-            <span className="text-xl font-bold text-slate-900">
-              LearnSphere <span className="text-brand-600">AI</span>
-            </span>
-          </Link>
+        <div className="w-full max-w-md space-y-5">
+          <div className="flex items-center justify-between gap-3">
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200/90 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-xs hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 transition-all"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Back to Home
+            </Link>
+            <Link to="/" className="lg:hidden flex items-center gap-2">
+              <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-sm">
+                <GraduationCap className="h-4 w-4" />
+              </div>
+              <span className="text-base font-bold text-slate-900">
+                LearnSphere <span className="text-brand-600">AI</span>
+              </span>
+            </Link>
+          </div>
 
           <div className="rounded-2xl border border-slate-200/80 bg-white p-7 sm:p-8 shadow-card">
             <div className="mb-6">
