@@ -1,14 +1,16 @@
-import { BookOpen, Clock, Search, Users } from 'lucide-react';
+import { BookOpen, Clock, RotateCcw, Search, Users } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as courseApi from '../../api/course.api';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { CourseCover } from '../../components/common/CourseCover';
 import { EmptyState } from '../../components/common/EmptyState';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { CardGridSkeleton } from '../../components/common/Skeleton';
 import { useDebounce } from '../../hooks/useDebounce';
-import { formatDuration } from '../../utils/formatters';
+import { formatDuration, getInitials } from '../../utils/formatters';
 
 export default function CourseCatalogPage() {
   const [courses, setCourses] = useState([]);
@@ -58,45 +60,54 @@ export default function CourseCatalogPage() {
     };
   }, [debouncedSearch, category, level, sort, page]);
 
+  const hasFilters = Boolean(search || category || level);
+
+  const resetFilters = () => {
+    setSearch('');
+    setCategory('');
+    setLevel('');
+    setSort('newest');
+  };
+
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Course Catalog</h1>
-        <p className="text-sm text-slate-600 mt-1">
-          Discover published courses across web engineering, AI, and design.
-        </p>
-      </div>
+      <PageHeader
+        title="Course Catalog"
+        subtitle="Discover published courses across full-stack engineering, AI, and design."
+        badge={
+          !loading && (
+            <Badge color="brand" className="tabular-nums">
+              {meta.total} course{meta.total === 1 ? '' : 's'}
+            </Badge>
+          )
+        }
+        actions={
+          hasFilters && (
+            <Button variant="secondary" size="sm" onClick={resetFilters}>
+              <RotateCcw className="w-3.5 h-3.5" />
+              Reset Filters
+            </Button>
+          )
+        }
+      />
 
-      {/* Filters */}
-      <Card className="p-4">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+      {/* Search, Sort & One-Click Category Pills */}
+      <Card padding={false} className="p-4 space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3">
+          <div className="relative lg:col-span-6">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search courses or tags..."
-              className="w-full rounded-lg border border-slate-300 pl-9 pr-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-brand-500"
+              placeholder="Search courses, topics, or tags..."
+              className="w-full rounded-lg border border-slate-200/90 bg-white pl-9 pr-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-all hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
             />
           </div>
 
           <select
-            value={category}
-            onChange={(e) => setCategory(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
-          >
-            <option value="">All Categories</option>
-            {categories.map((cat) => (
-              <option key={cat} value={cat}>
-                {cat}
-              </option>
-            ))}
-          </select>
-
-          <select
             value={level}
             onChange={(e) => setLevel(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="lg:col-span-3 rounded-lg border border-slate-200/90 px-3 py-2 text-sm text-slate-700 bg-white transition-all hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
           >
             <option value="">All Levels</option>
             <option value="beginner">Beginner</option>
@@ -107,34 +118,59 @@ export default function CourseCatalogPage() {
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value)}
-            className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-brand-500"
+            className="lg:col-span-3 rounded-lg border border-slate-200/90 px-3 py-2 text-sm text-slate-700 bg-white transition-all hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
           >
             <option value="newest">Sort: Newest</option>
             <option value="popular">Sort: Most Popular</option>
             <option value="title">Sort: Title A–Z</option>
           </select>
         </div>
+
+        {/* Clickable Category Filter Pills */}
+        {categories.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+            <button
+              type="button"
+              onClick={() => setCategory('')}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                category === ''
+                  ? 'bg-brand-600 text-white shadow-xs'
+                  : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+              }`}
+            >
+              All Categories
+            </button>
+            {categories.map((cat) => {
+              const active = category.toLowerCase() === cat.toLowerCase();
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => setCategory(active ? '' : cat)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-all ${
+                    active
+                      ? 'bg-brand-600 text-white shadow-xs'
+                      : 'bg-slate-100/90 text-slate-600 hover:bg-slate-200/70 hover:text-slate-900'
+                  }`}
+                >
+                  {cat}
+                </button>
+              );
+            })}
+          </div>
+        )}
       </Card>
 
-      {/* Course Grid */}
+      {/* Course Grid with Skeleton Loader */}
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="lg" />
-        </div>
+        <CardGridSkeleton count={6} />
       ) : courses.length === 0 ? (
         <EmptyState
           icon={BookOpen}
           title="No courses match your filters"
-          description="Try clearing your search or switching category filters."
+          description="Try clearing your search query or adjusting the category and difficulty filters."
           action={
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setSearch('');
-                setCategory('');
-                setLevel('');
-              }}
-            >
+            <Button variant="secondary" onClick={resetFilters}>
               Reset Filters
             </Button>
           }
@@ -143,57 +179,52 @@ export default function CourseCatalogPage() {
         <>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {courses.map((course) => (
-              <Link key={course._id} to={`/courses/${course._id}`} className="group">
+              <Link key={course._id} to={`/courses/${course._id}`} className="group block">
                 <Card
                   padding={false}
-                  className="h-full overflow-hidden flex flex-col hover:border-brand-300 hover:shadow-md transition-all"
+                  hover
+                  className="h-full overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
                 >
-                  <div className="h-44 bg-gradient-to-br from-brand-600 to-indigo-800 flex items-center justify-center overflow-hidden">
-                    {course.thumbnail?.url ? (
-                      <img
-                        src={course.thumbnail.url}
-                        alt={course.title}
-                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      />
-                    ) : (
-                      <BookOpen className="w-12 h-12 text-white/80" />
-                    )}
-                  </div>
+                  <CourseCover
+                    thumbnailUrl={course.thumbnail?.url}
+                    title={course.title}
+                    category={course.category}
+                    level={course.level}
+                    durationText={formatDuration(course.estimatedDurationMinutes)}
+                    className="h-44"
+                  />
                   <div className="p-5 flex-1 flex flex-col justify-between">
                     <div>
-                      <div className="flex items-center justify-between gap-2 mb-2">
+                      <div className="flex items-center justify-between gap-2 mb-2.5">
                         <Badge color="brand">{course.category}</Badge>
-                        <Badge
-                          color={
-                            course.level === 'advanced'
-                              ? 'purple'
-                              : course.level === 'intermediate'
-                                ? 'sky'
-                                : 'emerald'
-                          }
-                        >
-                          {course.level}
-                        </Badge>
                       </div>
-                      <h3 className="font-semibold text-slate-900 group-hover:text-brand-600 transition-colors">
+                      <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
                         {course.title}
                       </h3>
-                      <p className="mt-1.5 text-xs text-slate-600 line-clamp-2">
+                      <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                         {course.description}
                       </p>
-                      <p className="mt-3 text-xs font-medium text-slate-700">
-                        By {course.instructorId?.name || 'Instructor'}
-                      </p>
                     </div>
-                    <div className="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-                      <span className="flex items-center gap-1">
-                        <Users className="w-3.5 h-3.5" />
-                        {course.enrollmentCount} students
-                      </span>
-                      <span className="flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" />
-                        {course.lessonCount} lessons · {formatDuration(course.estimatedDurationMinutes)}
-                      </span>
+
+                    <div className="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70">
+                          {getInitials(course.instructorId?.name)}
+                        </span>
+                        <span className="text-xs font-medium text-slate-700 truncate">
+                          {course.instructorId?.name || 'Instructor'}
+                        </span>
+                      </div>
+                      <div className="flex items-center justify-between text-xs text-slate-500">
+                        <span className="flex items-center gap-1 tabular-nums">
+                          <Users className="w-3.5 h-3.5 text-slate-400" />
+                          {course.enrollmentCount} students
+                        </span>
+                        <span className="flex items-center gap-1 tabular-nums">
+                          <Clock className="w-3.5 h-3.5 text-slate-400" />
+                          {course.lessonCount} lessons
+                        </span>
+                      </div>
                     </div>
                   </div>
                 </Card>
@@ -202,7 +233,7 @@ export default function CourseCatalogPage() {
           </div>
 
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-center gap-2 pt-4">
+            <div className="flex items-center justify-center gap-3 pt-4">
               <Button
                 variant="secondary"
                 size="sm"
@@ -211,7 +242,7 @@ export default function CourseCatalogPage() {
               >
                 Previous
               </Button>
-              <span className="text-xs font-medium text-slate-600 px-2">
+              <span className="text-xs font-semibold text-slate-600 tabular-nums px-2">
                 Page {meta.page} of {meta.totalPages}
               </span>
               <Button

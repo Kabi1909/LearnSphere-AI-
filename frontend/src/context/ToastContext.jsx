@@ -28,35 +28,40 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={toast}>
       {children}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0">
-        {toasts.map((item) => (
-          <div
-            key={item.id}
-            className={`pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg text-sm font-medium transition-all ${
-              item.type === 'error'
-                ? 'bg-rose-50 border-rose-200 text-rose-800'
-                : item.type === 'info'
-                  ? 'bg-indigo-50 border-indigo-200 text-indigo-800'
-                  : 'bg-emerald-50 border-emerald-200 text-emerald-800'
-            }`}
-          >
-            {item.type === 'error' ? (
-              <XCircle className="w-5 h-5 shrink-0 text-rose-600 mt-0.5" />
-            ) : item.type === 'info' ? (
-              <Info className="w-5 h-5 shrink-0 text-indigo-600 mt-0.5" />
-            ) : (
-              <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 mt-0.5" />
-            )}
-            <span className="flex-1">{item.message}</span>
-            <button
-              onClick={() => removeToast(item.id)}
-              className="text-slate-400 hover:text-slate-600"
-              aria-label="Dismiss notification"
+      <div className="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0">
+        {toasts.map((item) => {
+          const isError = item.type === 'error';
+          const isInfo = item.type === 'info';
+
+          return (
+            <div
+              key={item.id}
+              className={`pointer-events-auto flex items-start gap-3 rounded-xl border border-slate-200/90 bg-white px-4 py-3.5 shadow-dropdown text-sm font-medium text-slate-800 animate-slide-up border-l-4 ${
+                isError
+                  ? 'border-l-rose-500'
+                  : isInfo
+                    ? 'border-l-brand-500'
+                    : 'border-l-emerald-500'
+              }`}
             >
-              <X className="w-4 h-4" />
-            </button>
-          </div>
-        ))}
+              {isError ? (
+                <XCircle className="w-5 h-5 shrink-0 text-rose-500 mt-0.5" />
+              ) : isInfo ? (
+                <Info className="w-5 h-5 shrink-0 text-brand-500 mt-0.5" />
+              ) : (
+                <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-500 mt-0.5" />
+              )}
+              <span className="flex-1 leading-snug">{item.message}</span>
+              <button
+                onClick={() => removeToast(item.id)}
+                className="rounded-md p-0.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition-colors"
+                aria-label="Dismiss notification"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          );
+        })}
       </div>
     </ToastContext.Provider>
   );

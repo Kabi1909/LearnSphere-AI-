@@ -1,14 +1,32 @@
-import { Eye, Trash2 } from 'lucide-react';
+import { BookOpen, Eye, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { extractErrorMessage } from '../../api/axios';
 import * as courseApi from '../../api/course.api';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
-import { Card } from '../../components/common/Card';
+import { getCategoryCoverImage } from '../../components/common/CourseCover';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '../../components/common/DataTable';
+import { EmptyState } from '../../components/common/EmptyState';
 import { ConfirmDialog } from '../../components/common/Modal';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
+
+const STATUS_TABS = [
+  { value: 'all', label: 'All' },
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'archived', label: 'Archived' },
+];
 
 export default function CourseModerationPage() {
   const toast = useToast();
@@ -63,92 +81,126 @@ export default function CourseModerationPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Course Moderation</h1>
-          <p className="text-sm text-slate-500">
-            Review, publish, archive, or remove courses across the platform.
-          </p>
-        </div>
-
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="rounded-lg border border-slate-300 px-3 py-2 text-sm bg-white"
-        >
-          <option value="all">All Statuses</option>
-          <option value="published">Published</option>
-          <option value="draft">Draft</option>
-          <option value="archived">Archived</option>
-        </select>
-      </div>
-
-      <Card padding={false} className="overflow-hidden">
-        {loading ? (
-          <div className="flex justify-center py-12">
-            <Spinner />
+      <PageHeader
+        title="Course Moderation"
+        subtitle="Review, publish, archive, or remove courses across the platform."
+        badge={
+          !loading && (
+            <Badge color="brand" className="tabular-nums">
+              {courses.length} course{courses.length === 1 ? '' : 's'}
+            </Badge>
+          )
+        }
+        actions={
+          <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs">
+            {STATUS_TABS.map((tab) => (
+              <button
+                key={tab.value}
+                onClick={() => setStatusFilter(tab.value)}
+                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                  statusFilter === tab.value
+                    ? 'bg-brand-600 text-white shadow-xs'
+                    : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="bg-slate-50 border-b border-slate-200 text-xs uppercase text-slate-500">
-                <tr>
-                  <th className="px-4 py-3">Course</th>
-                  <th className="px-4 py-3">Instructor</th>
-                  <th className="px-4 py-3">Stats</th>
-                  <th className="px-4 py-3">Status</th>
-                  <th className="px-4 py-3 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {courses.map((c) => (
-                  <tr key={c._id}>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-slate-900">{c.title}</p>
-                      <Badge color="brand" className="mt-1">
-                        {c.category}
-                      </Badge>
-                    </td>
-                    <td className="px-4 py-3 text-slate-600">{c.instructorId?.name}</td>
-                    <td className="px-4 py-3 text-xs text-slate-600">
-                      {c.lessonCount} lessons · {c.enrollmentCount} students
-                    </td>
-                    <td className="px-4 py-3">
-                      <select
-                        value={c.status}
-                        onChange={(e) => handleStatusChange(c._id, e.target.value)}
-                        className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium bg-white"
-                      >
-                        <option value="draft">Draft</option>
-                        <option value="published">Published</option>
-                        <option value="archived">Archived</option>
-                      </select>
-                    </td>
-                    <td className="px-4 py-3 text-right">
-                      <div className="inline-flex items-center gap-1.5">
-                        <Link to={`/courses/${c._id}`}>
-                          <Button size="sm" variant="secondary">
-                            <Eye className="w-3.5 h-3.5" />
-                            View
-                          </Button>
-                        </Link>
-                        <Button
-                          size="sm"
-                          variant="ghost"
-                          onClick={() => setDeleteTarget(c)}
-                          className="text-rose-600 hover:bg-rose-50"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </Button>
+        }
+      />
+
+      {loading ? (
+        <TableSkeleton rows={5} columns={5} />
+      ) : courses.length === 0 ? (
+        <EmptyState
+          icon={BookOpen}
+          title="No courses in this status"
+          description="Switch the status filter above to view courses in other states."
+          action={
+            statusFilter !== 'all' && (
+              <Button variant="secondary" onClick={() => setStatusFilter('all')}>
+                Show All Courses
+              </Button>
+            )
+          }
+        />
+      ) : (
+        <TableContainer>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableHeaderCell>Course</TableHeaderCell>
+                <TableHeaderCell>Instructor</TableHeaderCell>
+                <TableHeaderCell>Metrics</TableHeaderCell>
+                <TableHeaderCell>Status</TableHeaderCell>
+                <TableHeaderCell align="right">Actions</TableHeaderCell>
+              </TableRow>
+            </TableHead>
+            <TableBody>
+              {courses.map((c) => (
+                <TableRow key={c._id}>
+                  <TableCell>
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={c.thumbnail?.url || getCategoryCoverImage(c.category)}
+                        alt={c.title}
+                        loading="lazy"
+                        className="h-11 w-16 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/80 shadow-xs"
+                      />
+                      <div className="min-w-0">
+                        <p className="font-semibold text-slate-900 truncate max-w-xs">
+                          {c.title}
+                        </p>
+                        <div className="mt-1 flex items-center gap-1.5">
+                          <Badge color="brand">{c.category}</Badge>
+                          <Badge color="slate">{c.level}</Badge>
+                        </div>
                       </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </Card>
+                    </div>
+                  </TableCell>
+                  <TableCell className="text-slate-600">
+                    {c.instructorId?.name}
+                  </TableCell>
+                  <TableCell className="text-xs text-slate-600 tabular-nums">
+                    {c.lessonCount} lessons · {c.enrollmentCount} students
+                  </TableCell>
+                  <TableCell>
+                    <select
+                      value={c.status}
+                      onChange={(e) => handleStatusChange(c._id, e.target.value)}
+                      className="rounded-lg border border-slate-200/90 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:border-slate-300 focus:border-brand-500 focus:outline-none"
+                    >
+                      <option value="draft">Draft</option>
+                      <option value="published">Published</option>
+                      <option value="archived">Archived</option>
+                    </select>
+                  </TableCell>
+                  <TableCell align="right">
+                    <div className="inline-flex items-center gap-1.5">
+                      <Link to={`/courses/${c._id}`}>
+                        <Button size="sm" variant="secondary">
+                          <Eye className="w-3.5 h-3.5" />
+                          View
+                        </Button>
+                      </Link>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => setDeleteTarget(c)}
+                        className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+                        aria-label={`Delete ${c.title}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      )}
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

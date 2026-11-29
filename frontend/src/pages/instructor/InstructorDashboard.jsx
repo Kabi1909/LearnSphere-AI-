@@ -2,6 +2,7 @@ import {
   Award,
   BookOpen,
   CheckCircle2,
+  ClipboardList,
   PlusCircle,
   TrendingUp,
   Users,
@@ -17,10 +18,21 @@ import {
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
-import { Spinner } from '../../components/common/Spinner';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '../../components/common/DataTable';
+import { EmptyState } from '../../components/common/EmptyState';
+import { PageHeader } from '../../components/common/PageHeader';
+import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
 import { useToast } from '../../hooks/useToast';
-import { formatRelativeTime } from '../../utils/formatters';
+import { formatRelativeTime, getInitials } from '../../utils/formatters';
 
 export default function InstructorDashboard() {
   const toast = useToast();
@@ -36,11 +48,7 @@ export default function InstructorDashboard() {
   }, [toast]);
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (!data) return null;
@@ -49,20 +57,23 @@ export default function InstructorDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Instructor Studio</h1>
-          <p className="text-sm text-slate-500">
-            Monitor student engagement, course completions, and quiz performance.
-          </p>
-        </div>
-        <Link to="/instructor/courses/new">
-          <Button>
-            <PlusCircle className="w-4 h-4" />
-            Create Course
-          </Button>
-        </Link>
-      </div>
+      <PageHeader
+        title="Instructor Studio"
+        subtitle="Monitor student engagement, course completions, and assessment mastery."
+        actions={
+          <>
+            <Link to="/instructor/courses">
+              <Button variant="secondary">My Courses</Button>
+            </Link>
+            <Link to="/instructor/courses/new">
+              <Button>
+                <PlusCircle className="w-4 h-4" />
+                Create Course
+              </Button>
+            </Link>
+          </>
+        }
+      />
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -97,15 +108,28 @@ export default function InstructorDashboard() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="pt-6 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
-          <h2 className="text-base font-semibold text-slate-900 mb-3">
-            Course Completion & Quiz Scores (%)
-          </h2>
-          {coursePerformance.length === 0 ? (
-            <p className="text-sm text-slate-500 py-16 text-center">
-              Create your first course to see course metrics.
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-slate-900">
+              Course Completion & Quiz Scores (%)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Average learner progress vs. assessment outcomes per course
             </p>
+          </div>
+          {coursePerformance.length === 0 ? (
+            <EmptyState
+              compact
+              icon={BookOpen}
+              title="No course metrics yet"
+              description="Create and publish your first course to track learner outcomes."
+              action={
+                <Link to="/instructor/courses/new">
+                  <Button size="sm">Create First Course</Button>
+                </Link>
+              }
+            />
           ) : (
             <MetricsBarChart
               data={coursePerformance}
@@ -119,9 +143,14 @@ export default function InstructorDashboard() {
         </Card>
 
         <Card>
-          <h2 className="text-base font-semibold text-slate-900 mb-3">
-            14-Day Student Activity
-          </h2>
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-slate-900">
+              14-Day Student Activity
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Daily lesson completions, quiz attempts, and new enrollments
+            </p>
+          </div>
           <ActivityAreaChart
             data={activityTrend}
             series={[
@@ -134,60 +163,78 @@ export default function InstructorDashboard() {
       </div>
 
       {/* Recent Submissions */}
-      <Card>
-        <div className="flex items-center justify-between mb-4">
-          <h2 className="text-base font-semibold text-slate-900">
-            Recent Student Quiz Submissions
-          </h2>
+      <div className="pt-6 border-t border-slate-200/70 space-y-3">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-base font-bold text-slate-900">
+              Recent Student Quiz Submissions
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Latest auto-graded assessment results across your courses
+            </p>
+          </div>
           <Link
             to="/instructor/courses"
-            className="text-xs font-semibold text-brand-600 hover:underline"
+            className="text-xs font-semibold text-brand-600 hover:text-brand-700"
           >
             Manage Courses →
           </Link>
         </div>
+
         {recentAttempts.length === 0 ? (
-          <p className="text-sm text-slate-500">No quiz attempts recorded yet.</p>
+          <EmptyState
+            compact
+            icon={ClipboardList}
+            title="No quiz submissions yet"
+            description="Once students complete your published quizzes, their scores will appear here."
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th className="py-2.5 pr-4">Student</th>
-                  <th className="py-2.5 pr-4">Course</th>
-                  <th className="py-2.5 pr-4">Quiz</th>
-                  <th className="py-2.5 pr-4">Score</th>
-                  <th className="py-2.5">Submitted</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>Student</TableHeaderCell>
+                  <TableHeaderCell>Course</TableHeaderCell>
+                  <TableHeaderCell>Quiz</TableHeaderCell>
+                  <TableHeaderCell>Score</TableHeaderCell>
+                  <TableHeaderCell align="right">Submitted</TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {recentAttempts.map((att) => (
-                  <tr key={att._id}>
-                    <td className="py-3 pr-4 font-medium text-slate-900">
-                      {att.studentId?.name || 'Student'}
-                    </td>
-                    <td className="py-3 pr-4 text-slate-600">
+                  <TableRow key={att._id}>
+                    <TableCell>
+                      <div className="flex items-center gap-2.5">
+                        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70">
+                          {getInitials(att.studentId?.name)}
+                        </span>
+                        <span className="font-semibold text-slate-900">
+                          {att.studentId?.name || 'Student'}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-slate-600">
                       {att.courseId?.title || '—'}
-                    </td>
-                    <td className="py-3 pr-4 text-slate-600">
+                    </TableCell>
+                    <TableCell className="text-slate-600">
                       {att.quizId?.title || '—'}
-                    </td>
-                    <td className="py-3 pr-4">
-                      <Badge color={att.passed ? 'emerald' : 'rose'}>
+                    </TableCell>
+                    <TableCell>
+                      <Badge color={att.passed ? 'emerald' : 'rose'} dot>
                         <CheckCircle2 className="w-3 h-3" />
                         {att.percentage}% ({att.passed ? 'Passed' : 'Failed'})
                       </Badge>
-                    </td>
-                    <td className="py-3 text-xs text-slate-500">
+                    </TableCell>
+                    <TableCell align="right" className="text-xs text-slate-500 tabular-nums">
                       {formatRelativeTime(att.submittedAt)}
-                    </td>
-                  </tr>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </TableContainer>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

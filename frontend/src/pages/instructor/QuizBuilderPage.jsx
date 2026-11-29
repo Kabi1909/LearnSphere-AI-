@@ -20,7 +20,8 @@ import { Card } from '../../components/common/Card';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Select, Textarea } from '../../components/common/Input';
 import { ConfirmDialog, Modal } from '../../components/common/Modal';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { PageDetailSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
 import { formatRelativeTime } from '../../utils/formatters';
 
@@ -243,42 +244,34 @@ export default function QuizBuilderPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <PageDetailSkeleton />;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/instructor/courses"
-            className="text-xs font-medium text-brand-600 hover:underline"
-          >
-            ← Back to My Courses
-          </Link>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            Quizzes: {course?.title}
-          </h1>
-          <p className="text-sm text-slate-500">
-            Author assessments manually or generate questions in seconds with Gemini AI.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap gap-2">
-          <Button variant="secondary" onClick={() => setAiModalOpen(true)}>
-            <Sparkles className="w-4 h-4 text-brand-600" />
-            Generate with AI
-          </Button>
-          <Button onClick={openCreate}>
-            <Plus className="w-4 h-4" />
-            Create Quiz
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/instructor/courses"
+        backLabel="Back to My Courses"
+        title={`Quizzes: ${course?.title || ''}`}
+        subtitle="Author assessments manually or generate structured drafts with Google Gemini AI."
+        badge={
+          <Badge color="brand" className="tabular-nums">
+            {quizzes.length} quiz{quizzes.length === 1 ? '' : 'zes'}
+          </Badge>
+        }
+        actions={
+          <>
+            <Button variant="secondary" onClick={() => setAiModalOpen(true)}>
+              <Sparkles className="w-4 h-4 text-brand-600" />
+              Generate with AI
+            </Button>
+            <Button onClick={openCreate}>
+              <Plus className="w-4 h-4" />
+              Create Quiz
+            </Button>
+          </>
+        }
+      />
 
       {quizzes.length === 0 ? (
         <EmptyState

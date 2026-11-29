@@ -19,7 +19,8 @@ import { Card } from '../../components/common/Card';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Select, Textarea } from '../../components/common/Input';
 import { ConfirmDialog, Modal } from '../../components/common/Modal';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { PageDetailSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
 
 const INITIAL_LESSON = {
@@ -187,41 +188,33 @@ export default function LessonBuilderPage() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <PageDetailSkeleton />;
   }
 
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <Link
-            to="/instructor/courses"
-            className="text-xs font-medium text-brand-600 hover:underline"
-          >
-            ← Back to My Courses
-          </Link>
-          <h1 className="mt-1 text-2xl font-bold text-slate-900">
-            Lessons: {course?.title}
-          </h1>
-          <p className="text-sm text-slate-500">
-            Manage ordered lessons, video lectures, markdown notes, and downloadable PDFs.
-          </p>
-        </div>
-
-        <div className="flex gap-2">
-          <Link to={`/instructor/courses/${courseId}/quizzes`}>
-            <Button variant="secondary">Manage Quizzes</Button>
-          </Link>
-          <Button onClick={openCreate}>
-            <Plus className="w-4 h-4" />
-            Add Lesson
-          </Button>
-        </div>
-      </div>
+      <PageHeader
+        backTo="/instructor/courses"
+        backLabel="Back to My Courses"
+        title={`Lessons: ${course?.title || ''}`}
+        subtitle="Manage ordered lessons, video lectures, markdown notes, and downloadable PDFs."
+        badge={
+          <Badge color="brand" className="tabular-nums">
+            {lessons.length} lesson{lessons.length === 1 ? '' : 's'}
+          </Badge>
+        }
+        actions={
+          <>
+            <Link to={`/instructor/courses/${courseId}/quizzes`}>
+              <Button variant="secondary">Manage Quizzes</Button>
+            </Link>
+            <Button onClick={openCreate}>
+              <Plus className="w-4 h-4" />
+              Add Lesson
+            </Button>
+          </>
+        }
+      />
 
       {lessons.length === 0 ? (
         <EmptyState

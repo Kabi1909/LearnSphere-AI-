@@ -1,3 +1,50 @@
+import { Check, Copy } from 'lucide-react';
+import { useState } from 'react';
+
+function CodeBlock({ code, language }) {
+  const [copied, setCopied] = useState(false);
+
+  const handleCopy = async () => {
+    try {
+      await navigator.clipboard.writeText(code);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      // ignore clipboard restrictions
+    }
+  };
+
+  return (
+    <div className="my-2.5 overflow-hidden rounded-xl border border-slate-800 bg-slate-900 shadow-xs">
+      <div className="flex items-center justify-between border-b border-slate-800 bg-slate-950/60 px-3 py-1.5">
+        <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+          {language || 'code'}
+        </span>
+        <button
+          type="button"
+          onClick={handleCopy}
+          className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-colors"
+        >
+          {copied ? (
+            <>
+              <Check className="w-3 h-3 text-emerald-400" />
+              Copied
+            </>
+          ) : (
+            <>
+              <Copy className="w-3 h-3" />
+              Copy
+            </>
+          )}
+        </button>
+      </div>
+      <pre className="overflow-x-auto p-3.5 text-xs leading-relaxed text-slate-100 font-mono">
+        <code>{code}</code>
+      </pre>
+    </div>
+  );
+}
+
 // Safe lightweight Markdown renderer (no raw HTML injection)
 function formatInline(text) {
   const parts = text.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
@@ -13,7 +60,7 @@ function formatInline(text) {
       return (
         <code
           key={idx}
-          className="rounded bg-slate-100 px-1.5 py-0.5 text-xs font-mono text-brand-700"
+          className="rounded-md bg-slate-100 px-1.5 py-0.5 text-xs font-mono text-brand-700 ring-1 ring-inset ring-slate-200/70"
         >
           {part.slice(1, -1)}
         </code>
@@ -29,23 +76,25 @@ export function MarkdownText({ content = '', className = '' }) {
   const lines = content.split('\n');
   const elements = [];
   let inCodeBlock = false;
+  let codeLang = '';
   let codeLines = [];
 
   lines.forEach((line, index) => {
     if (line.trim().startsWith('```')) {
       if (inCodeBlock) {
         elements.push(
-          <pre
+          <CodeBlock
             key={`code-${index}`}
-            className="my-2 overflow-x-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100 font-mono"
-          >
-            <code>{codeLines.join('\n')}</code>
-          </pre>
+            code={codeLines.join('\n')}
+            language={codeLang}
+          />
         );
         codeLines = [];
+        codeLang = '';
         inCodeBlock = false;
       } else {
         inCodeBlock = true;
+        codeLang = line.trim().slice(3).trim();
       }
       return;
     }
@@ -60,7 +109,7 @@ export function MarkdownText({ content = '', className = '' }) {
       elements.push(<div key={`sp-${index}`} className="h-2" />);
     } else if (trimmed.startsWith('### ')) {
       elements.push(
-        <h4 key={index} className="mt-3 mb-1 text-base font-bold text-slate-900">
+        <h4 key={index} className="mt-3.5 mb-1 text-base font-bold text-slate-900">
           {formatInline(trimmed.slice(4))}
         </h4>
       );
@@ -74,7 +123,7 @@ export function MarkdownText({ content = '', className = '' }) {
       elements.push(
         <blockquote
           key={index}
-          className="my-1.5 border-l-4 border-brand-300 bg-brand-50/50 px-3 py-1.5 text-xs text-slate-600 italic rounded-r"
+          className="my-2 border-l-4 border-brand-400 bg-brand-50/50 px-3.5 py-2 text-xs text-slate-600 italic rounded-r-lg"
         >
           {formatInline(trimmed.slice(2))}
         </blockquote>

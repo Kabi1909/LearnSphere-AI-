@@ -1,6 +1,7 @@
 import {
   BookOpen,
   ClipboardList,
+  Clock,
   Edit,
   FileText,
   Megaphone,
@@ -16,16 +17,26 @@ import * as notificationApi from '../../api/notification.api';
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { CourseCover } from '../../components/common/CourseCover';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Textarea } from '../../components/common/Input';
 import { ConfirmDialog, Modal } from '../../components/common/Modal';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { CardGridSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
 import { formatDuration } from '../../utils/formatters';
+
+const STATUS_TABS = [
+  { value: 'all', label: 'All' },
+  { value: 'published', label: 'Published' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'archived', label: 'Archived' },
+];
 
 export default function MyCoursesPage() {
   const toast = useToast();
   const [courses, setCourses] = useState([]);
+  const [statusFilter, setStatusFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [deleting, setDeleting] = useState(false);
@@ -96,58 +107,104 @@ export default function MyCoursesPage() {
     }
   };
 
+  const visibleCourses = courses.filter((c) =>
+    statusFilter === 'all' ? true : c.status === statusFilter
+  );
+
   return (
     <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">My Courses</h1>
-          <p className="text-sm text-slate-500">
-            Create courses, organize lessons, generate AI quizzes, and engage students.
-          </p>
+      <PageHeader
+        title="My Courses"
+        subtitle="Create courses, organize lessons, generate AI quizzes, and engage enrolled learners."
+        badge={
+          !loading && (
+            <Badge color="brand" className="tabular-nums">
+              {courses.length} course{courses.length === 1 ? '' : 's'}
+            </Badge>
+          )
+        }
+        actions={
+          <Link to="/instructor/courses/new">
+            <Button>
+              <PlusCircle className="w-4 h-4" />
+              New Course
+            </Button>
+          </Link>
+        }
+      />
+
+      {/* Segmented Status Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-slate-200/70">
+        <div className="inline-flex rounded-xl border border-slate-200/90 bg-white p-1 shadow-xs mb-3">
+          {STATUS_TABS.map((tab) => (
+            <button
+              key={tab.value}
+              onClick={() => setStatusFilter(tab.value)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                statusFilter === tab.value
+                  ? 'bg-brand-600 text-white shadow-xs'
+                  : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
-        <Link to="/instructor/courses/new">
-          <Button>
-            <PlusCircle className="w-4 h-4" />
-            New Course
-          </Button>
-        </Link>
+        {!loading && (
+          <p className="text-xs font-medium text-slate-500 mb-3 tabular-nums">
+            Showing {visibleCourses.length} of {courses.length} courses
+          </p>
+        )}
       </div>
 
       {loading ? (
-        <div className="flex justify-center py-16">
-          <Spinner size="lg" />
-        </div>
-      ) : courses.length === 0 ? (
+        <CardGridSkeleton count={3} cols="md:grid-cols-1" />
+      ) : visibleCourses.length === 0 ? (
         <EmptyState
           icon={BookOpen}
-          title="No courses created yet"
-          description="Start building your first course with lessons, PDF materials, and AI-generated quizzes."
+          title={
+            courses.length === 0
+              ? 'No courses created yet'
+              : `No ${statusFilter} courses`
+          }
+          description={
+            courses.length === 0
+              ? 'Start building your first course with lessons, PDF materials, and AI-generated quizzes.'
+              : 'Switch the status filter or create a new course.'
+          }
           action={
-            <Link to="/instructor/courses/new">
-              <Button>Create First Course</Button>
-            </Link>
+            courses.length === 0 ? (
+              <Link to="/instructor/courses/new">
+                <Button>Create First Course</Button>
+              </Link>
+            ) : (
+              <Button variant="secondary" onClick={() => setStatusFilter('all')}>
+                Show All Courses
+              </Button>
+            )
           }
         />
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {courses.map((course) => (
-            <Card key={course._id} className="flex flex-col md:flex-row gap-5">
-              <div className="w-full md:w-48 h-32 rounded-lg bg-gradient-to-br from-brand-600 to-indigo-800 shrink-0 overflow-hidden flex items-center justify-center">
-                {course.thumbnail?.url ? (
-                  <img
-                    src={course.thumbnail.url}
-                    alt={course.title}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <BookOpen className="w-10 h-10 text-white/80" />
-                )}
-              </div>
+          {visibleCourses.map((course) => (
+            <Card
+              key={course._id}
+              padding={false}
+              hover
+              className="group overflow-hidden flex flex-col md:flex-row"
+            >
+              <CourseCover
+                thumbnailUrl={course.thumbnail?.url}
+                title={course.title}
+                category={course.category}
+                className="w-full md:w-56 min-h-[150px] shrink-0"
+                iconSize="w-10 h-10"
+              />
 
-              <div className="flex-1 flex flex-col justify-between">
+              <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                 <div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <Badge
                         color={
                           course.status === 'published'
@@ -156,6 +213,7 @@ export default function MyCoursesPage() {
                               ? 'slate'
                               : 'amber'
                         }
+                        dot
                       >
                         {course.status}
                       </Badge>
@@ -166,7 +224,7 @@ export default function MyCoursesPage() {
                     <select
                       value={course.status}
                       onChange={(e) => handleStatusChange(course._id, e.target.value)}
-                      className="rounded-lg border border-slate-300 px-2.5 py-1 text-xs font-medium bg-white"
+                      className="rounded-lg border border-slate-200/90 px-2.5 py-1.5 text-xs font-medium text-slate-700 bg-white hover:border-slate-300 focus:border-brand-500 focus:outline-none"
                     >
                       <option value="draft">Status: Draft</option>
                       <option value="published">Status: Published</option>
@@ -174,21 +232,31 @@ export default function MyCoursesPage() {
                     </select>
                   </div>
 
-                  <h3 className="mt-2 text-lg font-bold text-slate-900">{course.title}</h3>
-                  <p className="mt-1 text-xs text-slate-600 line-clamp-2">
+                  <h3 className="mt-2.5 text-lg font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
+                    {course.title}
+                  </h3>
+                  <p className="mt-1 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                     {course.description}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-                  <div className="text-xs text-slate-500">
-                    {course.lessonCount} lessons · {formatDuration(course.estimatedDurationMinutes)} ·{' '}
-                    <span className="font-medium text-slate-700">
+                <div className="pt-3.5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                  <div className="flex flex-wrap items-center gap-4 text-xs text-slate-500 tabular-nums">
+                    <span className="flex items-center gap-1">
+                      <FileText className="w-3.5 h-3.5 text-slate-400" />
+                      {course.lessonCount} lessons
+                    </span>
+                    <span className="flex items-center gap-1">
+                      <Clock className="w-3.5 h-3.5 text-slate-400" />
+                      {formatDuration(course.estimatedDurationMinutes)}
+                    </span>
+                    <span className="flex items-center gap-1 font-semibold text-slate-700">
+                      <Users className="w-3.5 h-3.5 text-brand-500" />
                       {course.enrollmentCount} enrolled
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
                     <Link to={`/instructor/courses/${course._id}/edit`}>
                       <Button size="sm" variant="secondary">
                         <Edit className="w-3.5 h-3.5" />
@@ -218,6 +286,7 @@ export default function MyCoursesPage() {
                       variant="ghost"
                       onClick={() => setAnnounceCourse(course)}
                       title="Send course announcement"
+                      aria-label="Send course announcement"
                     >
                       <Megaphone className="w-4 h-4 text-brand-600" />
                     </Button>
@@ -225,8 +294,9 @@ export default function MyCoursesPage() {
                       size="sm"
                       variant="ghost"
                       onClick={() => setDeleteTarget(course)}
-                      className="text-rose-600 hover:bg-rose-50"
+                      className="text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                       title="Delete course"
+                      aria-label="Delete course"
                     >
                       <Trash2 className="w-4 h-4" />
                     </Button>
@@ -252,6 +322,7 @@ export default function MyCoursesPage() {
         open={Boolean(announceCourse)}
         onClose={() => setAnnounceCourse(null)}
         title={`Announce to ${announceCourse?.title || ''}`}
+        description="Send an in-app notification to every student enrolled in this course."
       >
         <form onSubmit={handleAnnounce} className="space-y-4">
           <Input
@@ -273,7 +344,7 @@ export default function MyCoursesPage() {
               setAnnounceForm({ ...announceForm, message: e.target.value })
             }
           />
-          <div className="flex justify-end gap-2">
+          <div className="flex justify-end gap-2 pt-2">
             <Button variant="secondary" onClick={() => setAnnounceCourse(null)}>
               Cancel
             </Button>

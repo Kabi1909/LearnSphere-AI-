@@ -1,12 +1,13 @@
-import { Image as ImageIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { extractErrorMessage } from '../../api/axios';
 import * as courseApi from '../../api/course.api';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { getCategoryCoverImage } from '../../components/common/CourseCover';
 import { Input, Select, Textarea } from '../../components/common/Input';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { PageDetailSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
 import { COURSE_CATEGORIES } from '../../utils/constants';
 
@@ -93,25 +94,24 @@ export default function CourseEditorPage() {
 
   if (loading) {
     return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
+      <div className="max-w-3xl">
+        <PageDetailSkeleton />
       </div>
     );
   }
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div>
-        <Link
-          to="/instructor/courses"
-          className="text-xs font-medium text-brand-600 hover:underline"
-        >
-          ← Back to My Courses
-        </Link>
-        <h1 className="mt-2 text-2xl font-bold text-slate-900">
-          {isEditing ? 'Edit Course' : 'Create New Course'}
-        </h1>
-      </div>
+      <PageHeader
+        backTo="/instructor/courses"
+        backLabel="Back to My Courses"
+        title={isEditing ? 'Edit Course' : 'Create New Course'}
+        subtitle={
+          isEditing
+            ? 'Update course metadata, category, difficulty, or thumbnail.'
+            : 'Configure your course details, then build ordered lessons and AI quizzes.'
+        }
+      />
 
       <Card>
         <form onSubmit={handleSubmit} className="space-y-5">
@@ -178,26 +178,32 @@ export default function CourseEditorPage() {
               Course Thumbnail (Cloudinary / Local Upload)
             </label>
             <div className="flex flex-wrap items-center gap-4">
-              <div className="h-28 w-48 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center">
-                {previewUrl ? (
-                  <img
-                    src={previewUrl}
-                    alt="Thumbnail preview"
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <ImageIcon className="w-8 h-8 text-slate-400" />
+              <div className="relative h-28 w-48 rounded-xl border border-slate-200 bg-slate-100 overflow-hidden flex items-center justify-center shadow-xs">
+                <img
+                  src={previewUrl || getCategoryCoverImage(form.category)}
+                  alt="Course cover preview"
+                  className="h-full w-full object-cover"
+                />
+                {!previewUrl && (
+                  <span className="absolute bottom-1.5 left-1.5 rounded-md bg-slate-950/60 backdrop-blur-sm px-2 py-0.5 text-[10px] font-medium text-white">
+                    Default cover
+                  </span>
                 )}
               </div>
-              <label className="cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50">
-                Choose Image (PNG, JPG, WEBP)
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  className="hidden"
-                  onChange={handleFileChange}
-                />
-              </label>
+              <div className="space-y-1.5">
+                <label className="inline-block cursor-pointer rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-colors">
+                  Choose Custom Image (PNG, JPG, WEBP)
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    onChange={handleFileChange}
+                  />
+                </label>
+                <p className="text-[11px] text-slate-400">
+                  Leave empty to use the category&apos;s curated cover artwork automatically.
+                </p>
+              </div>
             </div>
           </div>
 

@@ -18,8 +18,19 @@ import {
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableHeaderCell,
+  TableRow,
+} from '../../components/common/DataTable';
+import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Textarea } from '../../components/common/Input';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
 import { useToast } from '../../hooks/useToast';
 
@@ -54,11 +65,7 @@ export default function AdminDashboard() {
   };
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-20">
-        <Spinner size="lg" />
-      </div>
-    );
+    return <DashboardSkeleton />;
   }
 
   if (!data) return null;
@@ -67,12 +74,15 @@ export default function AdminDashboard() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-slate-900">Platform Overview</h1>
-        <p className="text-sm text-slate-500">
-          Real-time LearnSphere AI metrics, enrollment activity, and system health.
-        </p>
-      </div>
+      <PageHeader
+        title="Platform Overview"
+        subtitle="Real-time LearnSphere AI metrics, enrollment activity, and system health."
+        badge={
+          <Badge color="emerald" dot>
+            System Healthy
+          </Badge>
+        }
+      />
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -107,11 +117,16 @@ export default function AdminDashboard() {
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="pt-6 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
-          <h2 className="text-base font-semibold text-slate-900 mb-3">
-            30-Day Platform Activity
-          </h2>
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-slate-900">
+              30-Day Platform Activity
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Daily lesson completions, enrollments, and quiz submissions
+            </p>
+          </div>
           <ActivityAreaChart
             data={activityTrend}
             series={[
@@ -123,16 +138,26 @@ export default function AdminDashboard() {
         </Card>
 
         <Card>
-          <h2 className="text-base font-semibold text-slate-900 mb-3">Users by Role</h2>
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-slate-900">Users by Role</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Distribution across platform workspaces
+            </p>
+          </div>
           <DistributionPieChart data={usersByRole} />
         </Card>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <Card>
-          <h2 className="text-base font-semibold text-slate-900 mb-3">
-            Courses & Enrollments by Category
-          </h2>
+          <div className="mb-4">
+            <h2 className="text-base font-bold text-slate-900">
+              Courses & Enrollments by Category
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Catalog breadth and learner demand by domain
+            </p>
+          </div>
           <MetricsBarChart
             data={coursesByCategory}
             xKey="category"
@@ -145,16 +170,20 @@ export default function AdminDashboard() {
 
         {/* Platform Announcement */}
         <Card>
-          <div className="flex items-center gap-2 mb-3">
-            <Megaphone className="w-5 h-5 text-brand-600" />
-            <h2 className="text-base font-semibold text-slate-900">
-              Broadcast Platform Announcement
-            </h2>
+          <div className="flex items-start gap-3 mb-4">
+            <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600 ring-1 ring-inset ring-brand-200/70">
+              <Megaphone className="w-5 h-5" />
+            </div>
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                Broadcast Platform Announcement
+              </h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Deliver a notification to all active instructors and students.
+              </p>
+            </div>
           </div>
-          <p className="text-xs text-slate-500 mb-4">
-            Send a notification to all active instructors and students.
-          </p>
-          <form onSubmit={handleBroadcast} className="space-y-3">
+          <form onSubmit={handleBroadcast} className="space-y-3.5">
             <Input
               label="Title"
               required
@@ -170,50 +199,71 @@ export default function AdminDashboard() {
               value={announcement.message}
               onChange={(e) => setAnnouncement({ ...announcement, message: e.target.value })}
             />
-            <Button type="submit" loading={sending}>
-              Send Broadcast
-            </Button>
+            <div className="pt-1">
+              <Button type="submit" loading={sending}>
+                Send Broadcast
+              </Button>
+            </div>
           </form>
         </Card>
       </div>
 
       {/* Top Courses */}
-      <Card>
-        <h2 className="text-base font-semibold text-slate-900 mb-4">Top Courses</h2>
+      <div className="pt-6 border-t border-slate-200/70 space-y-3">
+        <div>
+          <h2 className="text-base font-bold text-slate-900">Top Performing Courses</h2>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Highest enrollment tracks currently live on the platform
+          </p>
+        </div>
+
         {topCourses.length === 0 ? (
-          <p className="text-sm text-slate-500">No published courses yet.</p>
+          <EmptyState
+            compact
+            icon={BookOpen}
+            title="No published courses yet"
+            description="Published courses and enrollment rankings will appear here."
+          />
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead>
-                <tr className="border-b border-slate-200 text-xs uppercase text-slate-500">
-                  <th className="py-2.5 pr-4">Course</th>
-                  <th className="py-2.5 pr-4">Instructor</th>
-                  <th className="py-2.5 pr-4">Category</th>
-                  <th className="py-2.5 pr-4">Lessons</th>
-                  <th className="py-2.5">Enrollments</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
+          <TableContainer>
+            <Table>
+              <TableHead>
+                <TableRow>
+                  <TableHeaderCell>Course</TableHeaderCell>
+                  <TableHeaderCell>Instructor</TableHeaderCell>
+                  <TableHeaderCell>Category</TableHeaderCell>
+                  <TableHeaderCell>Lessons</TableHeaderCell>
+                  <TableHeaderCell align="right">Enrollments</TableHeaderCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
                 {topCourses.map((c) => (
-                  <tr key={c._id}>
-                    <td className="py-3 pr-4 font-medium text-slate-900">{c.title}</td>
-                    <td className="py-3 pr-4 text-slate-600">{c.instructorId?.name}</td>
-                    <td className="py-3 pr-4">
+                  <TableRow key={c._id}>
+                    <TableCell className="font-semibold text-slate-900">
+                      {c.title}
+                    </TableCell>
+                    <TableCell className="text-slate-600">
+                      {c.instructorId?.name}
+                    </TableCell>
+                    <TableCell>
                       <Badge color="brand">{c.category}</Badge>
-                    </td>
-                    <td className="py-3 pr-4 text-slate-600">{c.lessonCount}</td>
-                    <td className="py-3 font-semibold text-emerald-700 flex items-center gap-1">
-                      <CheckCircle2 className="w-4 h-4" />
-                      {c.enrollmentCount}
-                    </td>
-                  </tr>
+                    </TableCell>
+                    <TableCell className="text-slate-600 tabular-nums">
+                      {c.lessonCount}
+                    </TableCell>
+                    <TableCell align="right">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 tabular-nums">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                        {c.enrollmentCount}
+                      </span>
+                    </TableCell>
+                  </TableRow>
                 ))}
-              </tbody>
-            </table>
-          </div>
+              </TableBody>
+            </Table>
+          </TableContainer>
         )}
-      </Card>
+      </div>
     </div>
   );
 }

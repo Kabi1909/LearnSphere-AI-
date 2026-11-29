@@ -4,7 +4,8 @@ import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { EmptyState } from '../../components/common/EmptyState';
-import { Spinner } from '../../components/common/Spinner';
+import { PageHeader } from '../../components/common/PageHeader';
+import { TableSkeleton } from '../../components/common/Skeleton';
 import { useNotifications } from '../../hooks/useNotifications';
 import { formatRelativeTime } from '../../utils/formatters';
 
@@ -21,25 +22,32 @@ export default function NotificationsPage() {
 
   return (
     <div className="max-w-3xl space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-bold text-slate-900">Notifications</h1>
-          <p className="text-sm text-slate-500">
-            {unreadCount} unread notification{unreadCount === 1 ? '' : 's'}
-          </p>
-        </div>
-        {unreadCount > 0 && (
-          <Button variant="secondary" size="sm" onClick={markAllAsRead}>
-            <CheckCheck className="w-4 h-4" />
-            Mark All Read
-          </Button>
-        )}
-      </div>
+      <PageHeader
+        title="Notifications"
+        subtitle="Stay up to date with enrollments, graded quizzes, and course announcements."
+        badge={
+          unreadCount > 0 ? (
+            <Badge color="brand" dot className="tabular-nums">
+              {unreadCount} unread
+            </Badge>
+          ) : (
+            <Badge color="emerald" dot>
+              All read
+            </Badge>
+          )
+        }
+        actions={
+          unreadCount > 0 && (
+            <Button variant="secondary" size="sm" onClick={markAllAsRead}>
+              <CheckCheck className="w-4 h-4" />
+              Mark All Read
+            </Button>
+          )
+        }
+      />
 
       {loading && notifications.length === 0 ? (
-        <div className="flex justify-center py-12">
-          <Spinner />
-        </div>
+        <TableSkeleton rows={4} columns={2} />
       ) : notifications.length === 0 ? (
         <EmptyState
           icon={Bell}
@@ -51,8 +59,8 @@ export default function NotificationsPage() {
           {notifications.map((n) => (
             <div
               key={n._id}
-              className={`flex items-start justify-between gap-4 p-4 ${
-                !n.isRead ? 'bg-brand-50/40' : 'bg-white'
+              className={`flex items-start justify-between gap-4 p-4 sm:p-5 transition-colors hover:bg-slate-50/80 ${
+                !n.isRead ? 'bg-brand-50/35' : 'bg-white'
               }`}
             >
               <div
@@ -60,34 +68,47 @@ export default function NotificationsPage() {
                   if (!n.isRead) await markAsRead(n._id);
                   if (n.link) navigate(n.link);
                 }}
-                className="flex-1 cursor-pointer"
+                className="flex-1 cursor-pointer min-w-0"
               >
-                <div className="flex items-center gap-2 mb-1">
-                  <Badge color={n.type === 'quiz_graded' ? 'emerald' : 'brand'}>
+                <div className="flex items-center gap-2 mb-1.5">
+                  <Badge
+                    color={
+                      n.type === 'quiz_graded'
+                        ? 'emerald'
+                        : n.type === 'announcement'
+                          ? 'amber'
+                          : 'brand'
+                    }
+                    dot={!n.isRead}
+                  >
                     {n.type.replace('_', ' ')}
                   </Badge>
-                  <span className="text-xs text-slate-400">
+                  <span className="text-xs text-slate-400 tabular-nums">
                     {formatRelativeTime(n.createdAt)}
                   </span>
                 </div>
                 <p className="text-sm font-semibold text-slate-900">{n.title}</p>
-                <p className="text-xs text-slate-600 mt-0.5">{n.message}</p>
+                <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                  {n.message}
+                </p>
               </div>
 
               <div className="flex items-center gap-1 shrink-0">
                 {!n.isRead && (
                   <button
                     onClick={() => markAsRead(n._id)}
-                    className="rounded-lg p-1.5 text-brand-600 hover:bg-brand-50"
+                    className="rounded-lg p-1.5 text-brand-600 hover:bg-brand-50 transition-colors"
                     title="Mark as read"
+                    aria-label="Mark as read"
                   >
                     <Check className="w-4 h-4" />
                   </button>
                 )}
                 <button
                   onClick={() => removeNotification(n._id)}
-                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600"
-                  title="Delete"
+                  className="rounded-lg p-1.5 text-slate-400 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+                  title="Delete notification"
+                  aria-label="Delete notification"
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
