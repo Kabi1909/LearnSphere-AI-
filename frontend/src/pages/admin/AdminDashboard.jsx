@@ -1,14 +1,20 @@
 import {
+  Activity,
   BookOpen,
   CheckCircle2,
+  Cloud,
   GraduationCap,
+  HardDrive,
   Megaphone,
+  RefreshCw,
+  ShieldCheck,
   Sparkles,
   Users,
 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import * as analyticsApi from '../../api/analytics.api';
-import { extractErrorMessage } from '../../api/axios';
+import api, { extractErrorMessage } from '../../api/axios';
 import * as notificationApi from '../../api/notification.api';
 import {
   ActivityAreaChart,
@@ -29,24 +35,56 @@ import {
 } from '../../components/common/DataTable';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Textarea } from '../../components/common/Input';
-import { PageHeader } from '../../components/common/PageHeader';
 import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
+import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
 
 export default function AdminDashboard() {
+  const { user } = useAuth();
   const toast = useToast();
   const [data, setData] = useState(null);
+  const [health, setHealth] = useState(null);
+  const [healthError, setHealthError] = useState(false);
+  const [checkingHealth, setCheckingHealth] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const [announcement, setAnnouncement] = useState({ title: '', message: '' });
   const [sending, setSending] = useState(false);
 
+  const fetchHealth = useCallback(async () => {
+    setCheckingHealth(true);
+    try {
+      const res = await api.get('/health');
+      setHealth(res.data?.data || null);
+      setHealthError(false);
+    } catch {
+      setHealth(null);
+      setHealthError(true);
+    } finally {
+      setCheckingHealth(false);
+    }
+  }, []);
+
   useEffect(() => {
-    analyticsApi
-      .getAdminAnalytics()
-      .then((res) => setData(res.data))
-      .catch((err) => toast.error(extractErrorMessage(err, 'Failed to load analytics')))
+    Promise.allSettled([analyticsApi.getAdminAnalytics(), api.get('/health')])
+      .then(([analyticsRes, healthRes]) => {
+        if (analyticsRes.status === 'fulfilled') {
+          setData(analyticsRes.value.data);
+        } else {
+          toast.error(
+            extractErrorMessage(analyticsRes.reason, 'Failed to load analytics')
+          );
+        }
+
+        if (healthRes.status === 'fulfilled') {
+          setHealth(healthRes.value.data?.data || null);
+          setHealthError(false);
+        } else {
+          setHealth(null);
+          setHealthError(true);
+        }
+      })
       .finally(() => setLoading(false));
   }, [toast]);
 
@@ -71,18 +109,152 @@ export default function AdminDashboard() {
   if (!data) return null;
 
   const { kpis, usersByRole, coursesByCategory, activityTrend, topCourses } = data;
+  const firstName = user?.name?.split(' ')[0] || 'Admin';
+  const apiHealthy = !healthError && health?.status === 'ok';
+  const geminiLive = health?.integrations?.gemini === 'configured';
+  const storageCloud = health?.integrations?.cloudinary === 'configured';
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        title="Platform Overview"
-        subtitle="Real-time LearnSphere AI metrics, enrollment activity, and system health."
-        badge={
-          <Badge color="emerald" dot>
-            System Healthy
-          </Badge>
-        }
-      />
+      {/* Executive Welcome Banner with Live Platform Health Pills */}
+      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-indigo-950 p-6 sm:p-7 text-white shadow-card">
+        <div
+          className="absolute inset-0 opacity-15 pointer-events-none"
+          style={{
+            backgroundImage:
+              'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.45) 1px, transparent 0)',
+            backgroundSize: '22px 22px',
+          }}
+        />
+        <div className="absolute -top-20 -right-16 h-64 w-64 rounded-full bg-brand-500/25 blur-3xl pointer-events-none" />
+        <div className="absolute -bottom-24 -left-16 h-56 w-56 rounded-full bg-sky-500/15 blur-3xl pointer-events-none" />
+
+        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div className="space-y-2.5 max-w-2xl">
+            <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-brand-200 backdrop-blur-sm">
+              <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+              Executive Command Center
+            </div>
+            <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+              Welcome back, {firstName}
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Overseeing{' '}
+              <span className="font-semibold text-white tabular-nums">
+                {kpis.totalUsers} users
+              </span>
+              ,{' '}
+              <span className="font-semibold text-white tabular-nums">
+                {kpis.publishedCourses} published courses
+              </span>
+              , and{' '}
+              <span className="font-semibold text-white tabular-nums">
+                {kpis.totalAISessions} AI tutoring sessions
+              </span>{' '}
+              in real time.
+            </p>
+            <div className="flex flex-wrap gap-2 pt-1">
+              <Link to="/admin/users">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="border border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                >
+                  <Users className="w-3.5 h-3.5" />
+                  Manage Users
+                </Button>
+              </Link>
+              <Link to="/admin/courses">
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="border border-white/20 bg-white/10 text-white hover:bg-white/20 hover:text-white"
+                >
+                  <BookOpen className="w-3.5 h-3.5" />
+                  Course Moderation
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          {/* Live Platform Health Status Pills */}
+          <div className="rounded-xl border border-white/15 bg-white/10 backdrop-blur-md p-4 space-y-3 lg:min-w-[320px]">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <Activity className="w-3.5 h-3.5 text-emerald-300" />
+                Live Platform Health
+              </span>
+              <button
+                type="button"
+                onClick={fetchHealth}
+                disabled={checkingHealth}
+                className="inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium text-brand-200 hover:bg-white/10 hover:text-white transition-colors disabled:opacity-50"
+                title="Refresh /api/v1/health status"
+              >
+                <RefreshCw
+                  className={`w-3 h-3 ${checkingHealth ? 'animate-spin' : ''}`}
+                />
+                Refresh
+              </button>
+            </div>
+
+            <div className="flex flex-wrap gap-2">
+              {/* API Status Pill */}
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/40 px-3 py-1.5 text-xs">
+                <span
+                  className={`h-2 w-2 rounded-full ${
+                    apiHealthy
+                      ? 'bg-emerald-400 animate-pulse'
+                      : 'bg-rose-400'
+                  }`}
+                />
+                <span className="text-slate-300">API:</span>
+                <span
+                  className={`font-semibold ${
+                    apiHealthy ? 'text-emerald-300' : 'text-rose-300'
+                  }`}
+                >
+                  {apiHealthy ? 'Operational' : 'Offline'}
+                </span>
+              </div>
+
+              {/* Gemini Mode Pill */}
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/40 px-3 py-1.5 text-xs">
+                <Sparkles
+                  className={`w-3.5 h-3.5 ${
+                    geminiLive ? 'text-violet-300' : 'text-amber-300'
+                  }`}
+                />
+                <span className="text-slate-300">Gemini:</span>
+                <span
+                  className={`font-semibold ${
+                    geminiLive ? 'text-violet-200' : 'text-amber-200'
+                  }`}
+                >
+                  {health ? (geminiLive ? 'Live API' : 'Demo Fallback') : '—'}
+                </span>
+              </div>
+
+              {/* Storage Mode Pill */}
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-slate-950/40 px-3 py-1.5 text-xs">
+                {storageCloud ? (
+                  <Cloud className="w-3.5 h-3.5 text-sky-300" />
+                ) : (
+                  <HardDrive className="w-3.5 h-3.5 text-slate-300" />
+                )}
+                <span className="text-slate-300">Storage:</span>
+                <span
+                  className={`font-semibold ${
+                    storageCloud ? 'text-sky-200' : 'text-slate-100'
+                  }`}
+                >
+                  {health ? (storageCloud ? 'Cloudinary' : 'Local Storage') : '—'}
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
