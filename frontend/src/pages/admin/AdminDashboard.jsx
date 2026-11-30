@@ -14,7 +14,7 @@ import {
   Trophy,
   Users,
 } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import * as analyticsApi from '../../api/analytics.api';
 import api, { extractErrorMessage } from '../../api/axios';
@@ -87,6 +87,12 @@ export default function AdminDashboard() {
 
   const [announcement, setAnnouncement] = useState({ title: '', message: '' });
   const [sending, setSending] = useState(false);
+  const [activityRange, setActivityRange] = useState('14d');
+
+  const visibleActivityTrend = useMemo(() => {
+    const list = data?.activityTrend || [];
+    return activityRange === '14d' ? list.slice(-14) : list;
+  }, [data?.activityTrend, activityRange]);
 
   const fetchHealth = useCallback(async () => {
     setCheckingHealth(true);
@@ -355,15 +361,41 @@ export default function AdminDashboard() {
       {/* Charts */}
       <div className="pt-6 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
-          <div className="mb-4">
-            <h2 className="text-base font-bold text-slate-900">
-              30-Day Platform Activity
-            </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              Daily lesson completions, enrollments, and quiz submissions
-            </p>
+          <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
+            <div>
+              <h2 className="text-base font-bold text-slate-900">
+                {activityRange === '14d' ? '14-Day' : '30-Day'} Platform Activity
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5">
+                Daily lesson completions, enrollments, and quiz submissions
+              </p>
+            </div>
+            <div
+              className="inline-flex rounded-lg border border-slate-200/90 bg-slate-100/80 p-0.5"
+              role="group"
+              aria-label="Activity timeframe"
+            >
+              {[
+                { key: '14d', label: '14D' },
+                { key: '30d', label: '30D' },
+              ].map((option) => (
+                <button
+                  key={option.key}
+                  type="button"
+                  onClick={() => setActivityRange(option.key)}
+                  aria-pressed={activityRange === option.key}
+                  className={`rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                    activityRange === option.key
+                      ? 'bg-white text-brand-700 shadow-xs ring-1 ring-slate-200/80'
+                      : 'text-slate-600 hover:text-slate-900'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <ActivityAreaChart data={activityTrend} series={ACTIVITY_SERIES} />
+          <ActivityAreaChart data={visibleActivityTrend} series={ACTIVITY_SERIES} />
         </Card>
 
         <Card>
@@ -411,7 +443,7 @@ export default function AdminDashboard() {
           </div>
           <form onSubmit={handleBroadcast} className="space-y-3.5">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 mb-2">
                 Quick templates
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -456,16 +488,16 @@ export default function AdminDashboard() {
             />
 
             {/* Live Notification Tray Preview */}
-            <div className="rounded-xl border border-slate-200/85 bg-slate-50/80 p-3.5 space-y-2">
+            <div className="rounded-xl border border-brand-200/80 bg-brand-50/50 p-3.5 space-y-2">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600">
                   Live User Preview
                 </span>
-                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-inset ring-slate-200/80">
+                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-600 ring-1 ring-inset ring-brand-200/80">
                   Notification Tray
                 </span>
               </div>
-              <div className="flex items-start gap-3 rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
+              <div className="flex items-start gap-3 rounded-lg border border-brand-200/70 bg-white p-2.5 shadow-2xs">
                 <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200/70">
                   <Bell className="w-4 h-4" />
                 </div>
@@ -474,7 +506,7 @@ export default function AdminDashboard() {
                     <p className="text-xs font-semibold text-slate-900 truncate">
                       {announcement.title.trim() || 'Announcement headline preview'}
                     </p>
-                    <span className="text-[10px] font-medium text-slate-400 shrink-0">
+                    <span className="text-[10px] font-medium text-slate-500 shrink-0">
                       Just now
                     </span>
                   </div>
@@ -516,12 +548,14 @@ export default function AdminDashboard() {
             <Table>
               <TableHead>
                 <TableRow>
-                  <TableHeaderCell className="w-20">Rank</TableHeaderCell>
-                  <TableHeaderCell>Course</TableHeaderCell>
-                  <TableHeaderCell>Instructor</TableHeaderCell>
-                  <TableHeaderCell>Category</TableHeaderCell>
-                  <TableHeaderCell>Lessons</TableHeaderCell>
-                  <TableHeaderCell align="right">Enrollments</TableHeaderCell>
+                  <TableHeaderCell className="w-20 text-slate-600">Rank</TableHeaderCell>
+                  <TableHeaderCell className="text-slate-600">Course</TableHeaderCell>
+                  <TableHeaderCell className="text-slate-600">Instructor</TableHeaderCell>
+                  <TableHeaderCell className="text-slate-600">Category</TableHeaderCell>
+                  <TableHeaderCell className="text-slate-600">Lessons</TableHeaderCell>
+                  <TableHeaderCell align="right" className="text-slate-600">
+                    Enrollments
+                  </TableHeaderCell>
                 </TableRow>
               </TableHead>
               <TableBody>
@@ -530,6 +564,11 @@ export default function AdminDashboard() {
                     8,
                     Math.round(((c.enrollmentCount || 0) / maxEnrollments) * 100)
                   );
+                  const rawTitle = c.title || '';
+                  const hasDraftSuffix = /\s*\(draft\)\s*$/i.test(rawTitle);
+                  const isDraft = c.status === 'draft' || hasDraftSuffix;
+                  const displayTitle = rawTitle.replace(/\s*\(draft\)\s*$/i, '');
+
                   return (
                     <TableRow key={c._id}>
                       <TableCell>
@@ -547,7 +586,7 @@ export default function AdminDashboard() {
                             #3
                           </span>
                         ) : (
-                          <span className="inline-flex items-center rounded-full bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-500 ring-1 ring-inset ring-slate-200/70 tabular-nums">
+                          <span className="inline-flex items-center rounded-full bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-600 ring-1 ring-inset ring-slate-200/70 tabular-nums">
                             #{index + 1}
                           </span>
                         )}
@@ -556,32 +595,39 @@ export default function AdminDashboard() {
                         <div className="flex items-center gap-3 min-w-[200px]">
                           <img
                             src={c.thumbnail?.url || getCategoryCoverImage(c.category)}
-                            alt={c.title}
+                            alt={displayTitle}
                             loading="lazy"
                             className="h-10 w-14 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/80 shadow-xs"
                           />
                           <div className="min-w-0">
-                            <Link
-                              to={`/courses/${c._id}`}
-                              className="font-semibold text-slate-900 hover:text-brand-600 transition-colors line-clamp-1"
-                            >
-                              {c.title}
-                            </Link>
+                            <div className="flex items-center gap-2">
+                              <Link
+                                to={`/courses/${c._id}`}
+                                className="font-semibold text-slate-900 hover:text-brand-600 transition-colors line-clamp-1"
+                              >
+                                {displayTitle}
+                              </Link>
+                              {isDraft && (
+                                <Badge color="amber" dot className="shrink-0">
+                                  Draft
+                                </Badge>
+                              )}
+                            </div>
                             {c.level && (
-                              <p className="text-[11px] text-slate-500 capitalize mt-0.5">
+                              <p className="text-[11px] font-medium text-slate-600 capitalize mt-0.5">
                                 {c.level}
                               </p>
                             )}
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell className="text-slate-600">
+                      <TableCell className="font-medium text-slate-700">
                         {c.instructorId?.name || 'Instructor'}
                       </TableCell>
                       <TableCell>
                         <Badge color="brand">{c.category}</Badge>
                       </TableCell>
-                      <TableCell className="text-slate-600 tabular-nums">
+                      <TableCell className="text-slate-700 tabular-nums">
                         {c.lessonCount}
                       </TableCell>
                       <TableCell align="right">
