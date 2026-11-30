@@ -87,25 +87,29 @@ const PLATFORM_HIGHLIGHTS = [
     title: 'Google Gemini AI',
     subtitle: 'Lesson-grounded tutor & quiz generator',
     icon: Sparkles,
-    accent: 'bg-brand-50 text-brand-600 ring-brand-200/70',
+    accent:
+      'bg-brand-500/20 text-brand-300 ring-brand-400/30 shadow-[0_0_18px_rgba(99,102,241,0.3)]',
   },
   {
     title: 'Server-Side Grading',
     subtitle: 'Tamper-proof scoring & instant feedback',
     icon: Zap,
-    accent: 'bg-emerald-50 text-emerald-600 ring-emerald-200/70',
+    accent:
+      'bg-emerald-500/20 text-emerald-300 ring-emerald-400/30 shadow-[0_0_18px_rgba(16,185,129,0.28)]',
   },
   {
     title: '3 Role Workspaces',
     subtitle: 'Student, Instructor & Admin RBAC flows',
     icon: Layers,
-    accent: 'bg-purple-50 text-purple-600 ring-purple-200/70',
+    accent:
+      'bg-purple-500/20 text-purple-300 ring-purple-400/30 shadow-[0_0_18px_rgba(168,85,247,0.28)]',
   },
   {
     title: 'Live Analytics',
     subtitle: 'MongoDB aggregations with Recharts UI',
     icon: BarChart3,
-    accent: 'bg-sky-50 text-sky-600 ring-sky-200/70',
+    accent:
+      'bg-sky-500/20 text-sky-300 ring-sky-400/30 shadow-[0_0_18px_rgba(14,165,233,0.28)]',
   },
 ];
 
@@ -183,6 +187,12 @@ const FAQ_ITEMS = [
   },
 ];
 
+const SOFT_CTA_CLASS =
+  '!bg-brand-50 !text-brand-700 !border-brand-200/80 hover:!bg-brand-100 hover:!border-brand-300 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]';
+
+const ELEVATED_CARD_CLASS =
+  'border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.05),0_4px_12px_-4px_rgba(15,23,42,0.04)]';
+
 export default function LandingPage() {
   const { user, isAuthenticated } = useAuth();
   const [featuredCourses, setFeaturedCourses] = useState([]);
@@ -208,7 +218,7 @@ export default function LandingPage() {
       <PublicNavbar />
 
       {/* Crisp Light SaaS Mesh Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-white via-brand-50/35 to-[#F8FAFC]">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/80">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.35]"
           style={{
@@ -217,14 +227,18 @@ export default function LandingPage() {
             backgroundSize: '28px 28px',
           }}
         />
-        <div className="pointer-events-none absolute -top-28 right-1/4 h-96 w-96 rounded-full bg-brand-400/15 blur-3xl" />
-        <div className="pointer-events-none absolute top-24 -left-24 h-80 w-80 rounded-full bg-sky-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute -top-28 right-1/4 h-96 w-96 rounded-full bg-brand-400/20 blur-3xl" />
+        <div className="pointer-events-none absolute top-24 -left-24 h-80 w-80 rounded-full bg-sky-400/20 blur-3xl" />
 
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-6">
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white/90 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-xs backdrop-blur">
+            <div className="lg:col-span-6 space-y-6 animate-slide-up">
+              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] backdrop-blur">
+                <span className="relative flex h-2 w-2" aria-hidden="true">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
+                </span>
                 <Sparkles className="w-3.5 h-3.5 text-brand-600" />
                 Powered by Google Gemini AI & Modern MERN
               </div>
@@ -236,7 +250,7 @@ export default function LandingPage() {
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
+              <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl">
                 Deliver structured courses, generate quizzes with Gemini AI, auto-grade assessments on the server, and guide every learner with a lesson-grounded AI Tutor.
               </p>
 
@@ -265,26 +279,27 @@ export default function LandingPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-3 text-xs font-medium text-slate-500">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  3 Dedicated Role Workspaces
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  Context-Grounded AI Tutor
-                </span>
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                  Live Recharts Analytics
-                </span>
+              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+                {[
+                  '3 Dedicated Role Workspaces',
+                  'Context-Grounded AI Tutor',
+                  'Live Recharts Analytics',
+                ].map((trustItem) => (
+                  <span
+                    key={trustItem}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/90 px-3 py-1 text-xs font-semibold text-slate-700 shadow-2xs"
+                  >
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
+                    {trustItem}
+                  </span>
+                ))}
               </div>
             </div>
 
             {/* Right Interactive 3-Tab SaaS Product Preview Window */}
-            <div className="lg:col-span-6 space-y-3">
+            <div className="lg:col-span-6 space-y-3 animate-slide-up">
               {/* Interactive Tab Switcher */}
-              <div className="inline-flex w-full sm:w-auto rounded-xl border border-slate-200/90 bg-white/90 backdrop-blur p-1 shadow-xs">
+              <div className="inline-flex w-full sm:w-auto rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur p-1 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 {PREVIEW_TABS.map((tab) => {
                   const Icon = tab.icon;
                   const active = activePreview === tab.id;
@@ -293,9 +308,9 @@ export default function LandingPage() {
                       key={tab.id}
                       type="button"
                       onClick={() => setActivePreview(tab.id)}
-                      className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
+                      className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all duration-150 active:scale-[0.98] ${
                         active
-                          ? 'bg-brand-600 text-white shadow-xs'
+                          ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white shadow-[0_2px_8px_rgba(79,70,229,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]'
                           : 'text-slate-600 hover:text-slate-900 hover:bg-slate-50'
                       }`}
                     >
@@ -306,29 +321,29 @@ export default function LandingPage() {
                 })}
               </div>
 
-              {/* Preview Window Frame + Floating Glass Telemetry Badges */}
+              {/* Preview Window Frame + Repositioned Floating Glass Telemetry Badges */}
               <div className="relative">
-                <div className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-tr from-brand-500/15 via-indigo-400/10 to-sky-400/15 blur-xl" />
+                <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-brand-500/25 via-indigo-400/15 to-sky-400/25 blur-2xl" />
 
-                {/* Floating Glass Badge 1: Top-Right */}
-                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -top-4 -right-3 z-20 pointer-events-none">
+                {/* Floating Glass Badge 1: Middle-Right Edge (never overlaps tab bar) */}
+                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute top-1/2 -translate-y-1/2 -right-4 z-20 pointer-events-none">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                     <Zap className="w-3 h-3" />
                   </span>
                   <span>⚡ Server-Side Auto-Grading</span>
                 </div>
 
-                {/* Floating Glass Badge 2: Bottom-Left */}
-                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -bottom-4 -left-3 z-20 pointer-events-none">
+                {/* Floating Glass Badge 2: Bottom-Left Corner */}
+                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -bottom-4 -left-3 z-20 pointer-events-none">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-600">
                     <Sparkles className="w-3 h-3" />
                   </span>
                   <span>✦ Lesson-Grounded Gemini AI</span>
                 </div>
 
-                <div className="relative rounded-2xl border border-slate-200/90 bg-white shadow-modal overflow-hidden">
+                <div className="relative rounded-2xl border border-slate-200/90 ring-1 ring-slate-900/5 bg-white shadow-modal overflow-hidden">
                   {/* Window Top Bar */}
-                  <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/85 px-4 py-3">
+                  <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white px-4 py-3">
                     <div className="flex items-center gap-1.5">
                       <span className="h-2.5 w-2.5 rounded-full bg-rose-400" />
                       <span className="h-2.5 w-2.5 rounded-full bg-amber-400" />
@@ -387,9 +402,9 @@ export default function LandingPage() {
                                 key={sample.chip}
                                 type="button"
                                 onClick={() => setActiveQaIdx(idx)}
-                                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all duration-150 active:scale-[0.98] ${
                                   selected
-                                    ? 'bg-brand-600 text-white shadow-xs'
+                                    ? 'bg-gradient-to-b from-brand-500 to-brand-600 text-white shadow-[0_1px_2px_rgba(79,70,229,0.28),inset_0_1px_0_rgba(255,255,255,0.22)]'
                                     : 'border border-brand-200/80 bg-white text-brand-700 hover:bg-brand-50'
                                 }`}
                               >
@@ -567,549 +582,586 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Platform Highlights Horizontal Strip */}
-      <section className="border-b border-slate-200/80 bg-white/95 backdrop-blur-sm w-full">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {PLATFORM_HIGHLIGHTS.map((item) => {
+      {/* High-Contrast Dark Slate Platform Highlights Banner */}
+      <section className="bg-[#F8FAFC] w-full">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-2">
+          <div className="relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800/90 p-4 sm:p-5 text-white shadow-lg">
+            <div
+              className="pointer-events-none absolute inset-0 opacity-[0.12]"
+              style={{
+                backgroundImage:
+                  'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.6) 1px, transparent 0)',
+                backgroundSize: '22px 22px',
+              }}
+              aria-hidden="true"
+            />
+            <div className="relative grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {PLATFORM_HIGHLIGHTS.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="flex items-center gap-3.5 rounded-xl border border-white/10 bg-white/[0.04] px-4 py-3 transition-all duration-200 hover:bg-white/[0.08] hover:border-white/20"
+                  >
+                    <div
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${item.accent}`}
+                    >
+                      <Icon className="w-4 h-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-white truncate">
+                        {item.title}
+                      </p>
+                      <p className="text-[11px] text-slate-300 truncate mt-0.5">
+                        {item.subtitle}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3-Step "How It Works" Visual Strip */}
+      <section className="bg-[#F8FAFC] w-full">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+          <div className="text-center max-w-2xl mx-auto mb-10">
+            <Badge color="sky" className="mb-3 font-semibold">
+              How It Works
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              From enrollment to mastery in three steps
+            </h2>
+          </div>
+
+          <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
+            {/* Desktop horizontal connector line */}
+            <div
+              className="hidden md:block pointer-events-none absolute top-11 left-[16%] right-[16%] h-px bg-gradient-to-r from-brand-200 via-purple-200 to-emerald-200"
+              aria-hidden="true"
+            />
+
+            {HOW_IT_WORKS.map((item) => {
               const Icon = item.icon;
               return (
-                <div
-                  key={item.title}
-                  className="flex items-center gap-3.5 rounded-xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 transition-all hover:bg-white hover:shadow-xs"
+                <Card
+                  key={item.step}
+                  hover
+                  className={`relative text-center flex flex-col items-center pt-8 ${ELEVATED_CARD_CLASS}`}
                 >
-                  <div
-                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${item.accent}`}
-                  >
-                    <Icon className="w-4 h-4" />
+                  <span className="absolute top-4 left-4 inline-flex h-7 min-w-[2rem] items-center justify-center rounded-lg bg-slate-900 px-2 text-[11px] font-bold text-white shadow-xs tabular-nums">
+                    {item.step}
+                  </span>
+                  <div className="mb-4">
+                    <div
+                      className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ring-inset shadow-xs ${item.accent}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <p className="text-xs font-bold text-slate-900 truncate">
-                      {item.title}
-                    </p>
-                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
-                      {item.subtitle}
-                    </p>
-                  </div>
-                </div>
+                  <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
+                  <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+                    {item.desc}
+                  </p>
+                </Card>
               );
             })}
           </div>
         </div>
       </section>
 
-      {/* 3-Step "How It Works" Visual Strip */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-6 w-full">
-        <div className="text-center max-w-2xl mx-auto mb-10">
-          <Badge color="sky" className="mb-3">
-            How It Works
-          </Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            From enrollment to mastery in three steps
-          </h2>
-        </div>
+      {/* Bento Features & Role Cards Section */}
+      <section
+        id="features"
+        className="bg-white border-y border-slate-200/70 w-full"
+      >
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center max-w-2xl mx-auto mb-12">
+            <Badge color="brand" className="mb-3 font-semibold">
+              Platform Capabilities
+            </Badge>
+            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
+              Everything needed for modern AI-assisted education
+            </h2>
+            <p className="mt-2.5 text-sm sm:text-base text-slate-600">
+              Clean workflows tailored for Students, Instructors, and Administrators in one cohesive workspace.
+            </p>
+          </div>
 
-        <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Desktop horizontal connector line */}
-          <div
-            className="hidden md:block pointer-events-none absolute top-11 left-[16%] right-[16%] h-px bg-gradient-to-r from-brand-200 via-purple-200 to-emerald-200"
-            aria-hidden="true"
-          />
-
-          {HOW_IT_WORKS.map((item) => {
-            const Icon = item.icon;
-            return (
-              <Card
-                key={item.step}
-                hover
-                className="relative text-center flex flex-col items-center transition-transform duration-200 hover:-translate-y-0.5"
-              >
-                <div className="relative mb-4">
-                  <div
-                    className={`flex h-12 w-12 items-center justify-center rounded-2xl ring-1 ring-inset shadow-xs ${item.accent}`}
-                  >
-                    <Icon className="w-5 h-5" />
-                  </div>
-                  <span className="absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-slate-900 text-[10px] font-bold text-white ring-2 ring-white tabular-nums">
-                    {item.step}
-                  </span>
-                </div>
-                <h3 className="text-base font-bold text-slate-900">{item.title}</h3>
-                <p className="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
-                  {item.desc}
-                </p>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Bento Features Section */}
-      <section id="features" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 w-full">
-        <div className="text-center max-w-2xl mx-auto mb-12">
-          <Badge color="brand" className="mb-3">
-            Platform Capabilities
-          </Badge>
-          <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-            Everything needed for modern AI-assisted education
-          </h2>
-          <p className="mt-2.5 text-sm sm:text-base text-slate-600">
-            Clean workflows tailored for Students, Instructors, and Administrators in one cohesive workspace.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <Card
-            padding={false}
-            hover
-            className="group lg:col-span-7 overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white to-brand-50/40 transition-all duration-200 hover:border-brand-300/80"
-          >
-            <div>
-              <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100 bg-brand-50/50">
-                <img
-                  src="/images/landing/feature-ai-tutor.jpg"
-                  alt="Context-Grounded AI Learning Assistant"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white/50 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-brand-700 shadow-xs ring-1 ring-brand-200/70">
-                  <Bot className="w-3.5 h-3.5" />
-                  Gemini AI Tutor
-                </div>
-              </div>
-              <div className="p-6 pb-0">
-                <h3 className="text-xl font-bold text-slate-900">
-                  Context-Grounded AI Learning Assistant
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-xl">
-                  Every student gets an interactive Gemini AI Tutor drawer inside the Course Player plus a full-screen multi-session study hub and instant AI lesson summaries.
-                </p>
-              </div>
-            </div>
-            <div className="p-6 pt-5 flex flex-wrap gap-2">
-              {[
-                'Explain simply',
-                'Real-world example',
-                'Summarize lesson',
-                'Multi-session history',
-              ].map((chip) => (
-                <span
-                  key={chip}
-                  className="rounded-lg border border-brand-200/70 bg-white px-3 py-1 text-xs font-medium text-brand-700 shadow-xs"
-                >
-                  ✦ {chip}
-                </span>
-              ))}
-            </div>
-          </Card>
-
-          <Card
-            padding={false}
-            hover
-            className="group lg:col-span-5 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-brand-300/80"
-          >
-            <div>
-              <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100 bg-purple-50/50">
-                <img
-                  src="/images/landing/feature-quiz-gen.jpg"
-                  alt="AI Quiz Generator"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white/50 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-purple-700 shadow-xs ring-1 ring-purple-200/70">
-                  <Sparkles className="w-3.5 h-3.5" />
-                  AI Quiz Studio
-                </div>
-              </div>
-              <div className="p-6 pb-0">
-                <h3 className="text-xl font-bold text-slate-900">AI Quiz Generator</h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  Instructors generate Zod-validated MCQ and True/False draft quizzes directly from lesson content in seconds—ready to review, edit, and publish.
-                </p>
-              </div>
-            </div>
-            <div className="p-6 pt-5">
-              <div className="rounded-xl bg-slate-50 border border-slate-200/80 p-3 flex items-center justify-between text-xs">
-                <span className="font-medium text-slate-700">Structured JSON Schema</span>
-                <Badge color="emerald" dot>
-                  Validated Draft
-                </Badge>
-              </div>
-            </div>
-          </Card>
-
-          <Card
-            padding={false}
-            hover
-            className="group lg:col-span-5 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-brand-300/80"
-          >
-            <div>
-              <div className="relative h-40 sm:h-44 w-full overflow-hidden border-b border-slate-100 bg-emerald-50/50">
-                <img
-                  src="/images/landing/feature-auto-grading.jpg"
-                  alt="Secure Automatic Grading"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white/45 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-emerald-700 shadow-xs ring-1 ring-emerald-200/70">
-                  <Zap className="w-3.5 h-3.5" />
-                  Instant Grading
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-slate-900">
-                  Secure Automatic Grading
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  Answer keys stay strictly on the server until submission. Students receive instant scores, pass/fail rings, attempt limits, and question explanations.
-                </p>
-              </div>
-            </div>
-          </Card>
-
-          <Card
-            padding={false}
-            hover
-            className="group lg:col-span-7 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-brand-300/80"
-          >
-            <div>
-              <div className="relative h-40 sm:h-44 w-full overflow-hidden border-b border-slate-100 bg-sky-50/50">
-                <img
-                  src="/images/landing/feature-analytics.jpg"
-                  alt="Real-Time Learning Analytics & Notifications"
-                  loading="lazy"
-                  className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-white/45 via-transparent to-transparent pointer-events-none" />
-                <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-white/90 backdrop-blur-md px-3 py-1 text-xs font-semibold text-sky-700 shadow-xs ring-1 ring-sky-200/70">
-                  <BarChart3 className="w-3.5 h-3.5" />
-                  Live Telemetry
-                </div>
-              </div>
-              <div className="p-6">
-                <h3 className="text-xl font-bold text-slate-900">
-                  Real-Time Learning Analytics & Notifications
-                </h3>
-                <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                  Recharts dashboards aggregate MongoDB learning activity across 14–30 day windows alongside live unread notification alerts for enrollments, grades, and announcements.
-                </p>
-              </div>
-            </div>
-          </Card>
-        </div>
-
-        {/* Light Role Cards with Visual Headers */}
-        <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
-          {[
-            {
-              role: 'For Students',
-              image: '/images/landing/role-student.jpg',
-              icon: GraduationCap,
-              accent: 'bg-brand-50 text-brand-600 ring-brand-200/70',
-              borderTop: 'border-t-brand-500',
-              points: [
-                'Self-paced curriculum player & resume tracking',
-                'Instant quiz scores & detailed answer explanations',
-                'On-demand AI Tutor & study note summaries',
-              ],
-            },
-            {
-              role: 'For Instructors',
-              image: '/images/landing/role-instructor.svg',
-              icon: BookOpen,
-              accent: 'bg-sky-50 text-sky-600 ring-sky-200/70',
-              borderTop: 'border-t-sky-500',
-              points: [
-                'Course, lesson ordering, video & PDF builders',
-                'One-click Gemini AI Quiz Generator & review',
-                'Student roster telemetry & course announcements',
-              ],
-            },
-            {
-              role: 'For Administrators',
-              image: '/images/landing/role-admin.svg',
-              icon: ShieldCheck,
-              accent: 'bg-purple-50 text-purple-600 ring-purple-200/70',
-              borderTop: 'border-t-purple-500',
-              points: [
-                'Role management & instant account suspension',
-                'Cross-platform course moderation controls',
-                'Platform-wide KPIs & broadcast announcements',
-              ],
-            },
-          ].map((card) => {
-            const Icon = card.icon;
-            return (
-              <Card
-                key={card.role}
-                padding={false}
-                hover
-                className={`group overflow-hidden border-t-4 flex flex-col transition-all duration-200 hover:border-brand-300/80 ${card.borderTop}`}
-              >
-                <div className="relative h-36 w-full overflow-hidden border-b border-slate-100 bg-slate-50">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <Card
+              padding={false}
+              hover
+              className={`group lg:col-span-7 overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white to-brand-50/40 ${ELEVATED_CARD_CLASS}`}
+            >
+              <div>
+                <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100 bg-brand-50/50">
                   <img
-                    src={card.image}
-                    alt={card.role}
+                    src="/images/landing/feature-ai-tutor.jpg"
+                    alt="Context-Grounded AI Learning Assistant"
                     loading="lazy"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950/15 via-transparent to-transparent pointer-events-none" />
-                </div>
-                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
-                  <div>
-                    <div className="flex items-center gap-2.5 mb-3">
-                      <div className={`rounded-lg p-2 ring-1 ring-inset ${card.accent}`}>
-                        <Icon className="w-4 h-4" />
-                      </div>
-                      <h3 className="text-base font-bold text-slate-900">{card.role}</h3>
-                    </div>
-                    <ul className="space-y-2 text-sm text-slate-600">
-                      {card.points.map((pt) => (
-                        <li key={pt} className="flex items-start gap-2">
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                          <span>{pt}</span>
-                        </li>
-                      ))}
-                    </ul>
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-slate-900/10 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-slate-900/85 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white shadow-md ring-1 ring-white/15">
+                    <Bot className="w-3.5 h-3.5 text-brand-300" />
+                    Gemini AI Tutor
                   </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    Context-Grounded AI Learning Assistant
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed max-w-xl">
+                    Every student gets an interactive Gemini AI Tutor drawer inside the Course Player plus a full-screen multi-session study hub and instant AI lesson summaries.
+                  </p>
+                </div>
+              </div>
+              <div className="border-t border-slate-100 bg-slate-50/60 px-6 py-4 flex flex-wrap gap-2">
+                {[
+                  'Explain simply',
+                  'Real-world example',
+                  'Summarize lesson',
+                  'Multi-session history',
+                ].map((chip) => (
+                  <span
+                    key={chip}
+                    className="rounded-full border border-brand-200/80 bg-white px-3 py-1 text-xs font-medium text-brand-700 shadow-2xs"
+                  >
+                    ✦ {chip}
+                  </span>
+                ))}
+              </div>
+            </Card>
 
-                  <div className="pt-3 border-t border-slate-100">
-                    <Link
-                      to="/login"
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors"
-                    >
-                      <span>Try Demo</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </Link>
+            <Card
+              padding={false}
+              hover
+              className={`group lg:col-span-5 overflow-hidden flex flex-col justify-between ${ELEVATED_CARD_CLASS}`}
+            >
+              <div>
+                <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100 bg-purple-50/50">
+                  <img
+                    src="/images/landing/feature-quiz-gen.jpg"
+                    alt="AI Quiz Generator"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-slate-900/10 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-slate-900/85 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white shadow-md ring-1 ring-white/15">
+                    <Sparkles className="w-3.5 h-3.5 text-purple-300" />
+                    AI Quiz Studio
                   </div>
                 </div>
-              </Card>
-            );
-          })}
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-slate-900">AI Quiz Generator</h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Instructors generate Zod-validated MCQ and True/False draft quizzes directly from lesson content in seconds—ready to review, edit, and publish.
+                  </p>
+                </div>
+              </div>
+              <div className="border-t border-slate-100 bg-slate-50/60 px-6 py-4">
+                <div className="rounded-xl bg-white border border-slate-200/80 px-3.5 py-2.5 flex items-center justify-between text-xs shadow-2xs">
+                  <span className="font-semibold text-slate-700">Structured JSON Schema</span>
+                  <Badge color="emerald" dot>
+                    Validated Draft
+                  </Badge>
+                </div>
+              </div>
+            </Card>
+
+            <Card
+              padding={false}
+              hover
+              className={`group lg:col-span-5 overflow-hidden flex flex-col justify-between ${ELEVATED_CARD_CLASS}`}
+            >
+              <div>
+                <div className="relative h-40 sm:h-44 w-full overflow-hidden border-b border-slate-100 bg-emerald-50/50">
+                  <img
+                    src="/images/landing/feature-auto-grading.jpg"
+                    alt="Secure Automatic Grading"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-slate-900/10 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-slate-900/85 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white shadow-md ring-1 ring-white/15">
+                    <Zap className="w-3.5 h-3.5 text-emerald-300" />
+                    Instant Grading
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    Secure Automatic Grading
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Answer keys stay strictly on the server until submission. Students receive instant scores, pass/fail rings, attempt limits, and question explanations.
+                  </p>
+                </div>
+              </div>
+            </Card>
+
+            <Card
+              padding={false}
+              hover
+              className={`group lg:col-span-7 overflow-hidden flex flex-col justify-between ${ELEVATED_CARD_CLASS}`}
+            >
+              <div>
+                <div className="relative h-40 sm:h-44 w-full overflow-hidden border-b border-slate-100 bg-sky-50/50">
+                  <img
+                    src="/images/landing/feature-analytics.jpg"
+                    alt="Real-Time Learning Analytics & Notifications"
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-slate-900/10 to-transparent pointer-events-none" />
+                  <div className="absolute bottom-3 left-5 inline-flex items-center gap-1.5 rounded-full bg-slate-900/85 backdrop-blur-md px-3 py-1 text-xs font-semibold text-white shadow-md ring-1 ring-white/15">
+                    <BarChart3 className="w-3.5 h-3.5 text-sky-300" />
+                    Live Telemetry
+                  </div>
+                </div>
+                <div className="p-6">
+                  <h3 className="text-xl font-bold text-slate-900">
+                    Real-Time Learning Analytics & Notifications
+                  </h3>
+                  <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                    Recharts dashboards aggregate MongoDB learning activity across 14–30 day windows alongside live unread notification alerts for enrollments, grades, and announcements.
+                  </p>
+                </div>
+              </div>
+            </Card>
+          </div>
+
+          {/* Role Cards with Visual Headers & Dark Scrims */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-3 gap-5">
+            {[
+              {
+                role: 'For Students',
+                badge: 'Learner Hub',
+                image: '/images/landing/role-student.jpg',
+                icon: GraduationCap,
+                accent: 'bg-brand-50 text-brand-600 ring-brand-200/70',
+                pillIconClass: 'text-brand-300',
+                borderTop: 'border-t-brand-500',
+                points: [
+                  'Self-paced curriculum player & resume tracking',
+                  'Instant quiz scores & detailed answer explanations',
+                  'On-demand AI Tutor & study note summaries',
+                ],
+              },
+              {
+                role: 'For Instructors',
+                badge: 'Course Studio',
+                image: '/images/landing/role-instructor.svg',
+                icon: BookOpen,
+                accent: 'bg-sky-50 text-sky-600 ring-sky-200/70',
+                pillIconClass: 'text-sky-300',
+                borderTop: 'border-t-sky-500',
+                points: [
+                  'Course, lesson ordering, video & PDF builders',
+                  'One-click Gemini AI Quiz Generator & review',
+                  'Student roster telemetry & course announcements',
+                ],
+              },
+              {
+                role: 'For Administrators',
+                badge: 'Governance',
+                image: '/images/landing/role-admin.svg',
+                icon: ShieldCheck,
+                accent: 'bg-purple-50 text-purple-600 ring-purple-200/70',
+                pillIconClass: 'text-purple-300',
+                borderTop: 'border-t-purple-500',
+                points: [
+                  'Role management & instant account suspension',
+                  'Cross-platform course moderation controls',
+                  'Platform-wide KPIs & broadcast announcements',
+                ],
+              },
+            ].map((card) => {
+              const Icon = card.icon;
+              return (
+                <Card
+                  key={card.role}
+                  padding={false}
+                  hover
+                  className={`group overflow-hidden border-t-4 flex flex-col ${ELEVATED_CARD_CLASS} ${card.borderTop}`}
+                >
+                  <div className="relative h-36 w-full overflow-hidden border-b border-slate-100 bg-slate-50">
+                    <img
+                      src={card.image}
+                      alt={card.role}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-slate-900/45 via-slate-900/10 to-transparent pointer-events-none" />
+                    <div className="absolute bottom-2.5 left-4 inline-flex items-center gap-1.5 rounded-full bg-slate-900/85 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm ring-1 ring-white/15">
+                      <Icon className={`w-3 h-3 ${card.pillIconClass}`} />
+                      {card.badge}
+                    </div>
+                  </div>
+                  <div className="flex-1 flex flex-col justify-between">
+                    <div className="p-5">
+                      <div className="flex items-center gap-2.5 mb-3">
+                        <div className={`rounded-xl p-2 ring-1 ring-inset ${card.accent}`}>
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900">{card.role}</h3>
+                      </div>
+                      <ul className="space-y-2 text-sm text-slate-600">
+                        {card.points.map((pt) => (
+                          <li key={pt} className="flex items-start gap-2">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                            <span>{pt}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+
+                    <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3.5">
+                      <Link
+                        to="/login"
+                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors"
+                      >
+                        <span>Try Demo</span>
+                        <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                      </Link>
+                    </div>
+                  </div>
+                </Card>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Curated Learning Tracks Strip */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-12 w-full">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
-          <div>
-            <Badge color="brand" className="mb-2">
-              Curated Paths
-            </Badge>
-            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
-              Explore by Track
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
-              Jump directly into a focused domain in the live catalog
-            </p>
+      <section className="bg-[#F8FAFC] w-full">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div>
+              <Badge color="brand" className="mb-2 font-semibold">
+                Curated Paths
+              </Badge>
+              <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+                Explore by Track
+              </h2>
+              <p className="text-xs sm:text-sm text-slate-600 mt-0.5">
+                Jump directly into a focused domain in the live catalog
+              </p>
+            </div>
+            <Link
+              to="/courses"
+              className="group/link inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+            >
+              Browse All Categories
+              <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5" />
+            </Link>
           </div>
-          <Link
-            to="/courses"
-            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
-          >
-            Browse All Categories
-            <ArrowRight className="w-3.5 h-3.5" />
-          </Link>
-        </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-          {LEARNING_TRACKS.map((track) => {
-            const Icon = track.icon;
-            return (
-              <Link key={track.title} to={track.to} className="group block">
-                <Card
-                  hover
-                  className="h-full flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300/80"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div
-                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:scale-105 ${track.iconBg}`}
-                    >
-                      <Icon className="w-5 h-5" />
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            {LEARNING_TRACKS.map((track) => {
+              const Icon = track.icon;
+              return (
+                <Link key={track.title} to={track.to} className="group block">
+                  <Card
+                    padding={false}
+                    hover
+                    className={`h-full flex flex-col justify-between overflow-hidden ${ELEVATED_CARD_CLASS}`}
+                  >
+                    <div className="p-5 space-y-4">
+                      <div className="flex items-start justify-between gap-3">
+                        <div
+                          className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:scale-105 ${track.iconBg}`}
+                        >
+                          <Icon className="w-5 h-5" />
+                        </div>
+                        <Badge color="slate">{track.badge}</Badge>
+                      </div>
+
+                      <div>
+                        <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
+                          {track.title}
+                        </h3>
+                        <p className="mt-1 text-xs text-slate-600 leading-relaxed">
+                          {track.subtitle}
+                        </p>
+                      </div>
                     </div>
-                    <Badge color="slate">{track.badge}</Badge>
-                  </div>
 
-                  <div>
-                    <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
-                      {track.title}
-                    </h3>
-                    <p className="mt-1 text-xs text-slate-500 leading-relaxed">
-                      {track.subtitle}
-                    </p>
-                  </div>
-
-                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-600">
-                    <span>Browse Track</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
-                  </div>
-                </Card>
-              </Link>
-            );
-          })}
+                    <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3.5 flex items-center justify-between text-xs font-semibold text-brand-600">
+                      <span>Browse Track</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                    </div>
+                  </Card>
+                </Link>
+              );
+            })}
+          </div>
         </div>
       </section>
 
       {/* Featured Courses (Live MongoDB Data) */}
-      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-16 w-full">
-        <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
-          <div>
-            <Badge color="emerald" className="mb-2">
-              Live Catalog
-            </Badge>
-            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-              Popular Courses
-            </h2>
-            <p className="text-sm text-slate-500 mt-1">
-              Start learning with structured lessons and AI-guided practice
-            </p>
+      <section className="bg-white border-y border-slate-200/70 w-full">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+            <div>
+              <Badge color="emerald" className="mb-2 font-semibold">
+                Live Catalog
+              </Badge>
+              <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+                Popular Courses
+              </h2>
+              <p className="text-sm text-slate-600 mt-1">
+                Start learning with structured lessons and AI-guided practice
+              </p>
+            </div>
+            <Link to="/courses">
+              <Button variant="secondary" size="sm" className={SOFT_CTA_CLASS}>
+                View All Courses
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Button>
+            </Link>
           </div>
-          <Link to="/courses">
-            <Button variant="secondary" size="sm">
-              View All Courses
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Button>
-          </Link>
-        </div>
 
-        {loadingCourses ? (
-          <CardGridSkeleton count={3} />
-        ) : featuredCourses.length > 0 ? (
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {featuredCourses.map((course) => (
-              <Link key={course._id} to={`/courses/${course._id}`} className="group block">
-                <Card
-                  padding={false}
-                  hover
-                  className="overflow-hidden h-full flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
-                >
-                  <CourseCover
-                    thumbnailUrl={course.thumbnail?.url}
-                    title={course.title}
-                    category={course.category}
-                    level={course.level}
-                    durationText={formatDuration(course.estimatedDurationMinutes)}
-                    className="h-44"
-                  />
-                  <div className="p-5 flex-1 flex flex-col justify-between">
-                    <div>
-                      <div className="flex items-center justify-between gap-2 mb-2.5">
-                        <Badge color="brand">{course.category}</Badge>
+          {loadingCourses ? (
+            <CardGridSkeleton count={3} />
+          ) : featuredCourses.length > 0 ? (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
+              {featuredCourses.map((course) => (
+                <Link key={course._id} to={`/courses/${course._id}`} className="group block">
+                  <Card
+                    padding={false}
+                    hover
+                    className={`overflow-hidden h-full flex flex-col ${ELEVATED_CARD_CLASS}`}
+                  >
+                    <CourseCover
+                      thumbnailUrl={course.thumbnail?.url}
+                      title={course.title}
+                      category={course.category}
+                      level={course.level}
+                      durationText={formatDuration(course.estimatedDurationMinutes)}
+                      className="h-44"
+                    />
+                    <div className="p-5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <div className="flex items-center justify-between gap-2 mb-2.5">
+                          <Badge color="brand">{course.category}</Badge>
+                        </div>
+                        <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-brand-600 transition-colors">
+                          {course.title}
+                        </h3>
+                        <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
+                          {course.description}
+                        </p>
+                        {course.tags?.length > 0 && (
+                          <div className="mt-3 flex flex-wrap gap-1.5">
+                            {course.tags.slice(0, 3).map((tag) => (
+                              <span
+                                key={tag}
+                                className="inline-flex items-center rounded-full bg-slate-100/90 px-2.5 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/70"
+                              >
+                                #{tag}
+                              </span>
+                            ))}
+                          </div>
+                        )}
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-brand-600 transition-colors">
-                        {course.title}
-                      </h3>
-                      <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
-                        {course.description}
-                      </p>
-                      {course.tags?.length > 0 && (
-                        <div className="mt-3 flex flex-wrap gap-1.5">
-                          {course.tags.slice(0, 3).map((tag) => (
-                            <span
-                              key={tag}
-                              className="inline-flex items-center rounded-md bg-slate-100/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/70"
-                            >
-                              #{tag}
+
+                      <div className="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70">
+                              {getInitials(course.instructorId?.name)}
                             </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-
-                    <div className="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70">
-                            {getInitials(course.instructorId?.name)}
-                          </span>
-                          <span className="text-xs font-medium text-slate-700 truncate">
-                            {course.instructorId?.name || 'Instructor'}
+                            <span className="text-xs font-medium text-slate-700 truncate">
+                              {course.instructorId?.name || 'Instructor'}
+                            </span>
+                          </div>
+                          <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-500 group-hover:text-brand-600 transition-colors shrink-0">
+                            <span>Explore</span>
+                            <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
                           </span>
                         </div>
-                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 group-hover:text-brand-600 transition-colors shrink-0">
-                          <span>Explore</span>
-                          <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
-                        </span>
-                      </div>
-                      <div className="flex items-center justify-between text-xs text-slate-500">
-                        <span className="flex items-center gap-1 tabular-nums">
-                          <Users className="w-3.5 h-3.5 text-slate-400" />
-                          {course.enrollmentCount} enrolled
-                        </span>
-                        <span className="flex items-center gap-1 tabular-nums">
-                          <Clock className="w-3.5 h-3.5 text-slate-400" />
-                          {course.lessonCount} lessons
-                        </span>
+                        <div className="flex items-center justify-between text-xs text-slate-600">
+                          <span className="flex items-center gap-1 tabular-nums">
+                            <Users className="w-3.5 h-3.5 text-slate-400" />
+                            {course.enrollmentCount} enrolled
+                          </span>
+                          <span className="flex items-center gap-1 tabular-nums">
+                            <Clock className="w-3.5 h-3.5 text-slate-400" />
+                            {course.lessonCount} lessons
+                          </span>
+                        </div>
                       </div>
                     </div>
-                  </div>
-                </Card>
-              </Link>
-            ))}
-          </div>
-        ) : null}
+                  </Card>
+                </Link>
+              ))}
+            </div>
+          ) : null}
+        </div>
       </section>
 
       {/* Interactive FAQ Accordion */}
-      <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-16 w-full">
-        <div className="text-center mb-8">
-          <Badge color="purple" className="mb-2.5">
-            FAQ
-          </Badge>
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
-            Frequently Asked Questions
-          </h2>
-          <p className="mt-1.5 text-sm text-slate-500">
-            Architecture, security, and AI capabilities at a glance
-          </p>
-        </div>
+      <section className="bg-[#F8FAFC] w-full">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16">
+          <div className="text-center mb-8">
+            <Badge color="purple" className="mb-2.5 font-semibold">
+              FAQ
+            </Badge>
+            <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+              Frequently Asked Questions
+            </h2>
+            <p className="mt-1.5 text-sm text-slate-600">
+              Architecture, security, and AI capabilities at a glance
+            </p>
+          </div>
 
-        <div className="space-y-3">
-          {FAQ_ITEMS.map((item, idx) => {
-            const isOpen = openFaqIdx === idx;
-            return (
-              <div
-                key={item.question}
-                className={`rounded-2xl border bg-white transition-all duration-200 ${
-                  isOpen
-                    ? 'border-brand-300/80 shadow-card'
-                    : 'border-slate-200/80 hover:border-slate-300'
-                }`}
-              >
-                <button
-                  type="button"
-                  onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
-                  aria-expanded={isOpen}
-                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+          <div className="space-y-3">
+            {FAQ_ITEMS.map((item, idx) => {
+              const isOpen = openFaqIdx === idx;
+              return (
+                <div
+                  key={item.question}
+                  className={`rounded-2xl border bg-white overflow-hidden transition-all duration-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${
+                    isOpen
+                      ? 'border-brand-200/90 border-l-4 border-l-brand-600 shadow-card-hover'
+                      : 'border-slate-200/95 hover:border-slate-300'
+                  }`}
                 >
-                  <span className="text-sm sm:text-base font-bold text-slate-900">
-                    {item.question}
-                  </span>
-                  <span
-                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
-                      isOpen
-                        ? 'bg-brand-50 text-brand-600'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
+                  <button
+                    type="button"
+                    onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                    aria-expanded={isOpen}
+                    className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
                   >
-                    <ChevronDown
-                      className={`w-4 h-4 transition-transform duration-200 ${
-                        isOpen ? 'rotate-180' : ''
+                    <span className="text-sm sm:text-base font-bold text-slate-900">
+                      {item.question}
+                    </span>
+                    <span
+                      className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                        isOpen
+                          ? 'bg-brand-50 text-brand-600'
+                          : 'bg-slate-100 text-slate-500'
                       }`}
-                    />
-                  </span>
-                </button>
-                {isOpen && (
-                  <div className="px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-0.5 animate-fade-in">
-                    {item.answer}
-                  </div>
-                )}
-              </div>
-            );
-          })}
+                    >
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </span>
+                  </button>
+                  {isOpen && (
+                    <div className="px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-700 leading-relaxed border-t border-slate-100 bg-slate-50/50 animate-fade-in">
+                      {item.answer}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
@@ -1147,34 +1199,23 @@ export default function LandingPage() {
                   <Button
                     size="lg"
                     variant="secondary"
-                    className="border-white/20 bg-white text-brand-700 hover:bg-brand-50"
+                    className="rounded-xl border-white/25 bg-white text-brand-700 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-brand-50 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
                   >
                     Go to Dashboard
                     <ArrowRight className="w-4 h-4" />
                   </Button>
                 </Link>
               ) : (
-                <>
-                  <Link to="/register">
-                    <Button
-                      size="lg"
-                      variant="secondary"
-                      className="border-white/20 bg-white text-brand-700 hover:bg-brand-50"
-                    >
-                      Get Started Free
-                      <ArrowRight className="w-4 h-4" />
-                    </Button>
-                  </Link>
-                  <Link to="/login">
-                    <Button
-                      size="lg"
-                      variant="ghost"
-                      className="border border-white/25 bg-white/10 text-white hover:bg-white/20 hover:text-white"
-                    >
-                      Try Demo Accounts
-                    </Button>
-                  </Link>
-                </>
+                <Link to="/register">
+                  <Button
+                    size="lg"
+                    variant="secondary"
+                    className="rounded-xl border-white/25 bg-white text-brand-700 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-brand-50 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
+                  >
+                    Get Started Free
+                    <ArrowRight className="w-4 h-4" />
+                  </Button>
+                </Link>
               )}
             </div>
           </div>
