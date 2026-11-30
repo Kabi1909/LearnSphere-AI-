@@ -1,5 +1,7 @@
 import {
   Activity,
+  ArrowUpRight,
+  Bell,
   BookOpen,
   CheckCircle2,
   Cloud,
@@ -9,6 +11,7 @@ import {
   RefreshCw,
   ShieldCheck,
   Sparkles,
+  Trophy,
   Users,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -24,6 +27,7 @@ import {
 import { Badge } from '../../components/common/Badge';
 import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
+import { getCategoryCoverImage } from '../../components/common/CourseCover';
 import {
   Table,
   TableBody,
@@ -39,6 +43,38 @@ import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
 import { useAuth } from '../../hooks/useAuth';
 import { useToast } from '../../hooks/useToast';
+
+const ACTIVITY_SERIES = [
+  { key: 'lessonsCompleted', label: 'Lessons Completed', color: '#4f46e5' },
+  { key: 'enrollments', label: 'Enrollments', color: '#10b981' },
+  { key: 'quizzesSubmitted', label: 'Quizzes', color: '#f59e0b' },
+];
+
+const CATEGORY_BARS = [
+  { key: 'courses', label: 'Courses', color: '#4f46e5' },
+  { key: 'enrollments', label: 'Enrollments', color: '#10b981' },
+];
+
+const BROADCAST_TEMPLATES = [
+  {
+    label: 'New AI Feature',
+    title: 'New Gemini AI Tutor Capabilities Live',
+    message:
+      'Students can now ask deeper lesson-grounded questions and get step-by-step explanations directly inside every course player.',
+  },
+  {
+    label: 'Platform Maintenance',
+    title: 'Scheduled Platform Maintenance Window',
+    message:
+      'LearnSphere AI will undergo brief routine maintenance this Sunday from 02:00 to 02:30 UTC. Progress and quiz scores remain safely preserved.',
+  },
+  {
+    label: 'New Courses Live',
+    title: 'Fresh Engineering & AI Tracks Now Open',
+    message:
+      'Explore newly published courses in our catalog with hands-on lessons, auto-graded quizzes, and AI study guidance.',
+  },
+];
 
 export default function AdminDashboard() {
   const { user } = useAuth();
@@ -113,6 +149,10 @@ export default function AdminDashboard() {
   const apiHealthy = !healthError && health?.status === 'ok';
   const geminiLive = health?.integrations?.gemini === 'configured';
   const storageCloud = health?.integrations?.cloudinary === 'configured';
+  const maxEnrollments = Math.max(
+    1,
+    ...(topCourses || []).map((c) => c.enrollmentCount || 0)
+  );
 
   return (
     <div className="space-y-6">
@@ -258,27 +298,51 @@ export default function AdminDashboard() {
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard
-          title="Total Users"
-          value={kpis.totalUsers}
-          subtitle={`${kpis.activeUsers} active · ${kpis.suspendedUsers} suspended`}
-          icon={Users}
-          accent="brand"
-        />
-        <StatCard
-          title="Courses"
-          value={kpis.totalCourses}
-          subtitle={`${kpis.publishedCourses} published`}
-          icon={BookOpen}
-          accent="emerald"
-        />
-        <StatCard
-          title="Enrollments"
-          value={kpis.totalEnrollments}
-          subtitle={`${kpis.completedEnrollments} completions`}
-          icon={GraduationCap}
-          accent="sky"
-        />
+        <Link
+          to="/admin/users"
+          className="group/kpi relative block rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+        >
+          <StatCard
+            title="Total Users"
+            value={kpis.totalUsers}
+            subtitle={`${kpis.activeUsers} active · ${kpis.suspendedUsers} suspended`}
+            icon={Users}
+            accent="brand"
+          />
+          <span className="pointer-events-none absolute bottom-3 right-3.5 inline-flex items-center gap-0.5 text-[11px] font-semibold text-brand-600 opacity-0 translate-x-0.5 transition-all duration-200 group-hover/kpi:opacity-100 group-hover/kpi:translate-x-0">
+            Manage <ArrowUpRight className="w-3 h-3" />
+          </span>
+        </Link>
+        <Link
+          to="/admin/courses"
+          className="group/kpi relative block rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+        >
+          <StatCard
+            title="Courses"
+            value={kpis.totalCourses}
+            subtitle={`${kpis.publishedCourses} published`}
+            icon={BookOpen}
+            accent="emerald"
+          />
+          <span className="pointer-events-none absolute bottom-3 right-3.5 inline-flex items-center gap-0.5 text-[11px] font-semibold text-emerald-600 opacity-0 translate-x-0.5 transition-all duration-200 group-hover/kpi:opacity-100 group-hover/kpi:translate-x-0">
+            Moderate <ArrowUpRight className="w-3 h-3" />
+          </span>
+        </Link>
+        <Link
+          to="/admin/courses"
+          className="group/kpi relative block rounded-2xl focus:outline-none focus:ring-2 focus:ring-brand-500/40"
+        >
+          <StatCard
+            title="Enrollments"
+            value={kpis.totalEnrollments}
+            subtitle={`${kpis.completedEnrollments} completions`}
+            icon={GraduationCap}
+            accent="sky"
+          />
+          <span className="pointer-events-none absolute bottom-3 right-3.5 inline-flex items-center gap-0.5 text-[11px] font-semibold text-sky-600 opacity-0 translate-x-0.5 transition-all duration-200 group-hover/kpi:opacity-100 group-hover/kpi:translate-x-0">
+            Catalog <ArrowUpRight className="w-3 h-3" />
+          </span>
+        </Link>
         <StatCard
           title="Assessments & AI"
           value={`${kpis.avgQuizScore}% avg`}
@@ -299,14 +363,7 @@ export default function AdminDashboard() {
               Daily lesson completions, enrollments, and quiz submissions
             </p>
           </div>
-          <ActivityAreaChart
-            data={activityTrend}
-            series={[
-              { key: 'lessonsCompleted', label: 'Lessons Completed', color: '#4f46e5' },
-              { key: 'enrollments', label: 'Enrollments', color: '#10b981' },
-              { key: 'quizzesSubmitted', label: 'Quizzes', color: '#f59e0b' },
-            ]}
-          />
+          <ActivityAreaChart data={activityTrend} series={ACTIVITY_SERIES} />
         </Card>
 
         <Card>
@@ -316,7 +373,7 @@ export default function AdminDashboard() {
               Distribution across platform workspaces
             </p>
           </div>
-          <DistributionPieChart data={usersByRole} />
+          <DistributionPieChart data={usersByRole} totalLabel="Users" />
         </Card>
       </div>
 
@@ -333,10 +390,7 @@ export default function AdminDashboard() {
           <MetricsBarChart
             data={coursesByCategory}
             xKey="category"
-            bars={[
-              { key: 'courses', label: 'Courses', color: '#6366f1' },
-              { key: 'enrollments', label: 'Enrollments', color: '#10b981' },
-            ]}
+            bars={CATEGORY_BARS}
           />
         </Card>
 
@@ -356,6 +410,35 @@ export default function AdminDashboard() {
             </div>
           </div>
           <form onSubmit={handleBroadcast} className="space-y-3.5">
+            <div>
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">
+                Quick templates
+              </p>
+              <div className="flex flex-wrap gap-1.5">
+                {BROADCAST_TEMPLATES.map((tpl) => {
+                  const isSelected =
+                    announcement.title === tpl.title &&
+                    announcement.message === tpl.message;
+                  return (
+                    <button
+                      key={tpl.label}
+                      type="button"
+                      onClick={() =>
+                        setAnnouncement({ title: tpl.title, message: tpl.message })
+                      }
+                      className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        isSelected
+                          ? 'border-brand-300 bg-brand-50 text-brand-700 shadow-xs'
+                          : 'border-slate-200/90 bg-slate-50/70 text-slate-600 hover:border-brand-200 hover:bg-brand-50/40 hover:text-brand-700'
+                      }`}
+                    >
+                      {tpl.label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
             <Input
               label="Title"
               required
@@ -371,6 +454,38 @@ export default function AdminDashboard() {
               value={announcement.message}
               onChange={(e) => setAnnouncement({ ...announcement, message: e.target.value })}
             />
+
+            {/* Live Notification Tray Preview */}
+            <div className="rounded-xl border border-slate-200/85 bg-slate-50/80 p-3.5 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  Live User Preview
+                </span>
+                <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-semibold text-slate-500 ring-1 ring-inset ring-slate-200/80">
+                  Notification Tray
+                </span>
+              </div>
+              <div className="flex items-start gap-3 rounded-lg border border-slate-200/80 bg-white p-2.5 shadow-2xs">
+                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-200/70">
+                  <Bell className="w-4 h-4" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-slate-900 truncate">
+                      {announcement.title.trim() || 'Announcement headline preview'}
+                    </p>
+                    <span className="text-[10px] font-medium text-slate-400 shrink-0">
+                      Just now
+                    </span>
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-slate-600 line-clamp-2 leading-relaxed">
+                    {announcement.message.trim() ||
+                      'Your platform-wide message to all active students and instructors will appear here.'}
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div className="pt-1">
               <Button type="submit" loading={sending}>
                 Send Broadcast
@@ -401,6 +516,7 @@ export default function AdminDashboard() {
             <Table>
               <TableHead>
                 <TableRow>
+                  <TableHeaderCell className="w-20">Rank</TableHeaderCell>
                   <TableHeaderCell>Course</TableHeaderCell>
                   <TableHeaderCell>Instructor</TableHeaderCell>
                   <TableHeaderCell>Category</TableHeaderCell>
@@ -409,28 +525,82 @@ export default function AdminDashboard() {
                 </TableRow>
               </TableHead>
               <TableBody>
-                {topCourses.map((c) => (
-                  <TableRow key={c._id}>
-                    <TableCell className="font-semibold text-slate-900">
-                      {c.title}
-                    </TableCell>
-                    <TableCell className="text-slate-600">
-                      {c.instructorId?.name}
-                    </TableCell>
-                    <TableCell>
-                      <Badge color="brand">{c.category}</Badge>
-                    </TableCell>
-                    <TableCell className="text-slate-600 tabular-nums">
-                      {c.lessonCount}
-                    </TableCell>
-                    <TableCell align="right">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 tabular-nums">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                        {c.enrollmentCount}
-                      </span>
-                    </TableCell>
-                  </TableRow>
-                ))}
+                {topCourses.map((c, index) => {
+                  const pct = Math.max(
+                    8,
+                    Math.round(((c.enrollmentCount || 0) / maxEnrollments) * 100)
+                  );
+                  return (
+                    <TableRow key={c._id}>
+                      <TableCell>
+                        {index === 0 ? (
+                          <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-xs font-bold text-amber-700 ring-1 ring-inset ring-amber-200/90 tabular-nums">
+                            <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                            #1
+                          </span>
+                        ) : index === 1 ? (
+                          <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-xs font-bold text-slate-700 ring-1 ring-inset ring-slate-300/80 tabular-nums">
+                            #2
+                          </span>
+                        ) : index === 2 ? (
+                          <span className="inline-flex items-center rounded-full bg-orange-50 px-2.5 py-0.5 text-xs font-bold text-orange-700 ring-1 ring-inset ring-orange-200/90 tabular-nums">
+                            #3
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center rounded-full bg-slate-50 px-2.5 py-0.5 text-xs font-semibold text-slate-500 ring-1 ring-inset ring-slate-200/70 tabular-nums">
+                            #{index + 1}
+                          </span>
+                        )}
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center gap-3 min-w-[200px]">
+                          <img
+                            src={c.thumbnail?.url || getCategoryCoverImage(c.category)}
+                            alt={c.title}
+                            loading="lazy"
+                            className="h-10 w-14 shrink-0 rounded-lg object-cover ring-1 ring-slate-200/80 shadow-xs"
+                          />
+                          <div className="min-w-0">
+                            <Link
+                              to={`/courses/${c._id}`}
+                              className="font-semibold text-slate-900 hover:text-brand-600 transition-colors line-clamp-1"
+                            >
+                              {c.title}
+                            </Link>
+                            {c.level && (
+                              <p className="text-[11px] text-slate-500 capitalize mt-0.5">
+                                {c.level}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      </TableCell>
+                      <TableCell className="text-slate-600">
+                        {c.instructorId?.name || 'Instructor'}
+                      </TableCell>
+                      <TableCell>
+                        <Badge color="brand">{c.category}</Badge>
+                      </TableCell>
+                      <TableCell className="text-slate-600 tabular-nums">
+                        {c.lessonCount}
+                      </TableCell>
+                      <TableCell align="right">
+                        <div className="inline-flex items-center justify-end gap-2.5">
+                          <div className="hidden sm:block w-24 h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-gradient-to-r from-brand-500 to-emerald-500 transition-all duration-500"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                          <span className="inline-flex items-center gap-1 font-semibold text-emerald-700 tabular-nums">
+                            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                            {c.enrollmentCount}
+                          </span>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  );
+                })}
               </TableBody>
             </Table>
           </TableContainer>

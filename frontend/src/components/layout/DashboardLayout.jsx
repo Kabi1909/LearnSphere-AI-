@@ -15,7 +15,7 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -95,6 +95,24 @@ const ROLE_BADGE_COLORS = {
   student: 'brand',
 };
 
+const ROLE_WORKSPACE_META = {
+  admin: {
+    label: 'Admin Console',
+    badgeClass: 'bg-purple-500/15 text-purple-200 ring-purple-400/30',
+    dotClass: 'bg-purple-400',
+  },
+  instructor: {
+    label: 'Instructor Studio',
+    badgeClass: 'bg-sky-500/15 text-sky-200 ring-sky-400/30',
+    dotClass: 'bg-sky-400',
+  },
+  student: {
+    label: 'Student Space',
+    badgeClass: 'bg-emerald-500/15 text-emerald-200 ring-emerald-400/30',
+    dotClass: 'bg-emerald-400',
+  },
+};
+
 function getRouteSectionTitle(pathname) {
   if (pathname.startsWith('/admin/users')) return 'User Management';
   if (pathname.startsWith('/admin/courses')) return 'Course Moderation';
@@ -141,6 +159,18 @@ export function DashboardLayout() {
     [location.pathname]
   );
 
+  const workspaceMeta =
+    ROLE_WORKSPACE_META[user?.role] || ROLE_WORKSPACE_META.student;
+
+  useEffect(() => {
+    if (!mobileOpen) return undefined;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') setMobileOpen(false);
+    };
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [mobileOpen]);
+
   const toggleCollapsed = () => {
     setCollapsed((prev) => {
       const next = !prev;
@@ -160,40 +190,62 @@ export function DashboardLayout() {
 
   const renderSidebarBody = (isCollapsed = false) => (
     <div
-      className={`flex h-full flex-col justify-between bg-white border-r border-slate-200/80 transition-all duration-200 ${
-        isCollapsed ? 'w-[74px]' : 'w-64'
+      className={`relative overflow-hidden flex h-full flex-col justify-between bg-gradient-to-b from-slate-900 via-[#0f172a] to-brand-950 border-r border-slate-800/80 text-slate-200 transition-all duration-200 ${
+        isCollapsed ? 'w-[76px]' : 'w-64'
       }`}
     >
-      {/* Brand Header */}
-      <div className="flex-1 flex flex-col min-h-0">
+      {/* Subtle radial dot-grid texture & top ambient glow */}
+      <div
+        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            'radial-gradient(circle at 1px 1px, rgba(255,255,255,0.65) 1px, transparent 0)',
+          backgroundSize: '20px 20px',
+        }}
+        aria-hidden="true"
+      />
+      <div
+        className="pointer-events-none absolute -top-24 -left-16 h-56 w-56 rounded-full bg-brand-500/15 blur-3xl"
+        aria-hidden="true"
+      />
+
+      {/* Brand Header & Navigation */}
+      <div className="relative z-10 flex-1 flex flex-col min-h-0">
         <div
-          className={`flex h-16 items-center border-b border-slate-100 shrink-0 ${
+          className={`flex min-h-[4rem] py-3 items-center border-b border-white/10 shrink-0 ${
             isCollapsed ? 'justify-center px-2' : 'justify-between px-4'
           }`}
         >
           <Link
             to="/"
-            className="flex items-center gap-2.5 min-w-0 group"
+            className="flex items-center gap-3 min-w-0 group"
             title="LearnSphere AI"
           >
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-sm group-hover:shadow transition-shadow">
+            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-indigo-600 text-white shadow-lg shadow-brand-500/25 ring-1 ring-white/20 transition-transform duration-200 group-hover:scale-105">
               <GraduationCap className="h-5 w-5" />
             </div>
             {!isCollapsed && (
               <div className="min-w-0">
-                <span className="block text-base font-bold tracking-tight text-slate-900 truncate">
-                  LearnSphere <span className="text-brand-600">AI</span>
+                <span className="block text-base font-bold tracking-tight text-white truncate">
+                  LearnSphere <span className="text-brand-300">AI</span>
                 </span>
-                <span className="block text-[10px] font-medium uppercase tracking-wider text-slate-400">
-                  Learning OS
+                <span
+                  className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[10px] font-semibold ring-1 ring-inset ${workspaceMeta.badgeClass}`}
+                >
+                  <span
+                    className={`h-1.5 w-1.5 rounded-full ${workspaceMeta.dotClass}`}
+                    aria-hidden="true"
+                  />
+                  {workspaceMeta.label}
                 </span>
               </div>
             )}
           </Link>
 
           <button
+            type="button"
             onClick={() => setMobileOpen(false)}
-            className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition-colors"
+            className="lg:hidden rounded-lg p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
             aria-label="Close sidebar"
           >
             <X className="h-5 w-5" />
@@ -205,11 +257,11 @@ export function DashboardLayout() {
           {navGroups.map((group) => (
             <div key={group.section} className="space-y-1">
               {!isCollapsed ? (
-                <p className="px-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
+                <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-widest text-slate-400/75">
                   {group.section}
                 </p>
               ) : (
-                <div className="mx-auto my-2 h-px w-6 bg-slate-200/80" />
+                <div className="mx-auto my-2 h-px w-6 bg-white/10" />
               )}
 
               {group.items.map((item) => {
@@ -222,28 +274,22 @@ export function DashboardLayout() {
                     title={isCollapsed ? item.label : undefined}
                     onClick={() => setMobileOpen(false)}
                     className={({ isActive }) =>
-                      `group relative flex items-center rounded-lg text-sm font-medium transition-all duration-150 ${
+                      `group relative flex items-center rounded-xl text-sm font-medium transition-all duration-200 ${
                         isCollapsed ? 'justify-center p-2.5' : 'gap-3 px-3 py-2.5'
                       } ${
                         isActive
-                          ? 'bg-brand-50 text-brand-700 font-semibold ring-1 ring-inset ring-brand-200/70'
-                          : 'text-slate-600 hover:bg-slate-100/80 hover:text-slate-900'
+                          ? 'bg-gradient-to-r from-brand-600 to-indigo-600 text-white font-semibold shadow-md shadow-brand-950/50 ring-1 ring-white/15'
+                          : 'text-slate-300/90 hover:text-white hover:bg-white/[0.06]'
                       }`
                     }
                   >
                     {({ isActive }) => (
                       <>
-                        {isActive && !isCollapsed && (
-                          <span
-                            className="absolute left-0 top-1.5 bottom-1.5 w-1 rounded-r-full bg-brand-600"
-                            aria-hidden="true"
-                          />
-                        )}
                         <Icon
-                          className={`h-[18px] w-[18px] shrink-0 transition-colors ${
+                          className={`h-[18px] w-[18px] shrink-0 transition-colors duration-200 ${
                             isActive
-                              ? 'text-brand-600'
-                              : 'text-slate-400 group-hover:text-slate-700'
+                              ? 'text-white'
+                              : 'text-slate-400 group-hover:text-white'
                           }`}
                         />
                         {!isCollapsed && (
@@ -253,8 +299,8 @@ export function DashboardLayout() {
                           <span
                             className={`flex items-center justify-center rounded-full bg-rose-500 font-bold text-white ${
                               isCollapsed
-                                ? 'absolute top-1.5 right-1.5 h-2 w-2'
-                                : 'h-5 min-w-[20px] px-1.5 text-[10px]'
+                                ? 'absolute top-1.5 right-1.5 h-2 w-2 ring-2 ring-slate-900'
+                                : 'h-5 min-w-[20px] px-1.5 text-[10px] shadow-xs'
                             }`}
                           >
                             {!isCollapsed && (unreadCount > 9 ? '9+' : unreadCount)}
@@ -270,43 +316,60 @@ export function DashboardLayout() {
         </nav>
       </div>
 
-      {/* User Footer */}
-      <div className="border-t border-slate-100 p-3 bg-slate-50/60 shrink-0">
+      {/* Docked Bottom User Profile Card */}
+      <div className="relative z-10 border-t border-white/10 p-3 shrink-0">
         <div
-          className={`flex items-center ${
-            isCollapsed ? 'justify-center mb-2' : 'gap-2.5 mb-2.5 px-1'
+          className={`rounded-xl border border-white/10 bg-white/[0.04] backdrop-blur-sm ${
+            isCollapsed ? 'p-2' : 'p-3'
           }`}
         >
-          {user?.avatar?.url ? (
-            <img
-              src={user.avatar.url}
-              alt={user.name}
-              className="h-9 w-9 shrink-0 rounded-full object-cover ring-2 ring-white shadow-xs"
-            />
-          ) : (
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-100 text-xs font-bold text-brand-700 ring-2 ring-white shadow-xs">
-              {getInitials(user?.name)}
+          <div
+            className={`flex items-center ${
+              isCollapsed ? 'justify-center' : 'gap-2.5'
+            }`}
+          >
+            <div className="relative shrink-0">
+              {user?.avatar?.url ? (
+                <img
+                  src={user.avatar.url}
+                  alt={user.name}
+                  className="h-9 w-9 rounded-full object-cover ring-1 ring-white/20"
+                />
+              ) : (
+                <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-brand-500/30 to-indigo-500/30 text-xs font-bold text-white ring-1 ring-white/20">
+                  {getInitials(user?.name)}
+                </div>
+              )}
+              <span
+                className="absolute -bottom-0.5 -right-0.5 h-2.5 w-2.5 rounded-full bg-emerald-400 ring-2 ring-slate-900"
+                aria-hidden="true"
+              />
             </div>
-          )}
-          {!isCollapsed && (
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-semibold text-slate-900">
-                {user?.name}
-              </p>
-              <p className="truncate text-xs text-slate-500">{user?.email}</p>
-            </div>
-          )}
+
+            {!isCollapsed && (
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-sm font-semibold text-white">
+                  {user?.name}
+                </p>
+                <p className="truncate text-[11px] text-slate-400">
+                  {user?.email}
+                </p>
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            title={isCollapsed ? 'Sign Out' : undefined}
+            className={`mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg border border-white/10 bg-white/[0.05] py-2 text-xs font-semibold text-slate-300 hover:bg-rose-500/15 hover:text-rose-200 hover:border-rose-400/30 transition-all duration-200 ${
+              isCollapsed ? 'px-0' : 'px-3'
+            }`}
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            {!isCollapsed && <span>Sign Out</span>}
+          </button>
         </div>
-        <button
-          onClick={handleLogout}
-          title={isCollapsed ? 'Sign Out' : undefined}
-          className={`flex w-full items-center justify-center gap-2 rounded-lg border border-slate-200/90 bg-white px-3 py-2 text-xs font-medium text-slate-600 shadow-xs hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 transition-colors ${
-            isCollapsed ? 'px-0' : ''
-          }`}
-        >
-          <LogOut className="h-3.5 w-3.5 shrink-0" />
-          {!isCollapsed && <span>Sign Out</span>}
-        </button>
       </div>
     </div>
   );
@@ -318,18 +381,27 @@ export function DashboardLayout() {
         {renderSidebarBody(collapsed)}
       </aside>
 
-      {/* Mobile Slide-Over Sidebar */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 flex lg:hidden animate-fade-in">
-          <div
-            className="fixed inset-0 bg-slate-900/45 backdrop-blur-[2px]"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="relative z-10 flex h-full shadow-2xl">
-            {renderSidebarBody(false)}
-          </div>
+      {/* Smooth Slide-Over Mobile Sidebar */}
+      <div
+        className={`fixed inset-0 z-50 flex lg:hidden ${
+          mobileOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        }`}
+        aria-hidden={!mobileOpen}
+      >
+        <div
+          className={`fixed inset-0 bg-slate-950/50 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+            mobileOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+          onClick={() => setMobileOpen(false)}
+        />
+        <div
+          className={`relative z-10 flex h-full shadow-2xl transition-transform duration-300 ease-out ${
+            mobileOpen ? 'translate-x-0' : '-translate-x-full'
+          }`}
+        >
+          {renderSidebarBody(false)}
         </div>
-      )}
+      </div>
 
       {/* Main Content Column */}
       <div className="flex flex-1 flex-col min-w-0">
