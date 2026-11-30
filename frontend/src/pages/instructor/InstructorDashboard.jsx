@@ -1,9 +1,13 @@
 import {
+  ArrowRight,
   Award,
   BookOpen,
+  Bot,
   CheckCircle2,
   ClipboardList,
+  Layers,
   PlusCircle,
+  Sparkles,
   TrendingUp,
   Users,
 } from 'lucide-react';
@@ -74,6 +78,76 @@ export default function InstructorDashboard() {
           </>
         }
       />
+
+      {/* Quick Actions Launchpad Banner */}
+      <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-white via-brand-50/40 to-indigo-50/50 p-4 sm:p-5 shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+          <div className="flex items-center gap-2">
+            <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-brand-600 text-white shadow-xs">
+              <Sparkles className="w-3.5 h-3.5" />
+            </span>
+            <h2 className="text-sm font-bold text-slate-900">
+              Quick Actions Launchpad
+            </h2>
+          </div>
+          <span className="text-xs text-slate-500">
+            Jump straight into your teaching workflows
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+          {[
+            {
+              to: '/instructor/courses/new',
+              title: 'Create Course',
+              desc: 'Start a new course with lessons & cover art',
+              icon: PlusCircle,
+              iconBg: 'bg-gradient-to-br from-brand-600 to-indigo-600 text-white shadow-sm shadow-brand-500/25',
+              hoverBorder: 'hover:border-brand-300',
+            },
+            {
+              to: '/instructor/courses',
+              title: 'Manage Courses',
+              desc: 'Edit curriculum, materials & AI quizzes',
+              icon: Layers,
+              iconBg: 'bg-gradient-to-br from-sky-500 to-cyan-600 text-white shadow-sm shadow-sky-500/25',
+              hoverBorder: 'hover:border-sky-300',
+            },
+            {
+              to: '/ai-assistant',
+              title: 'AI Assistant',
+              desc: 'Brainstorm outlines, examples & quiz prompts',
+              icon: Bot,
+              iconBg: 'bg-gradient-to-br from-violet-600 to-purple-600 text-white shadow-sm shadow-violet-500/25',
+              hoverBorder: 'hover:border-violet-300',
+            },
+          ].map((item) => {
+            const Icon = item.icon;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={`group flex items-center gap-3.5 rounded-xl border border-slate-200/80 bg-white/95 p-3.5 shadow-xs transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card ${item.hoverBorder}`}
+              >
+                <div
+                  className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-transform duration-200 group-hover:scale-105 ${item.iconBg}`}
+                >
+                  <Icon className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm font-bold text-slate-900 group-hover:text-brand-700 transition-colors">
+                    {item.title}
+                  </p>
+                  <p className="text-xs text-slate-500 truncate mt-0.5">
+                    {item.desc}
+                  </p>
+                </div>
+                <ArrowRight className="w-4 h-4 shrink-0 text-slate-400 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-brand-600" />
+              </Link>
+            );
+          })}
+        </div>
+      </div>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

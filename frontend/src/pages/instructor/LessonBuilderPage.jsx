@@ -2,11 +2,16 @@ import {
   ArrowDown,
   ArrowUp,
   Edit,
+  Eye,
+  FileDown,
   FileText,
+  Layers,
   Paperclip,
+  PenLine,
   Plus,
   Trash2,
   Upload,
+  Video,
 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
@@ -18,10 +23,38 @@ import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Select, Textarea } from '../../components/common/Input';
+import { MarkdownText } from '../../components/common/MarkdownText';
 import { ConfirmDialog, Modal } from '../../components/common/Modal';
 import { PageHeader } from '../../components/common/PageHeader';
 import { PageDetailSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
+
+const CONTENT_TYPE_META = {
+  video: {
+    label: 'Video',
+    color: 'sky',
+    icon: Video,
+    orderBg: 'bg-sky-50 text-sky-700 ring-sky-200/70',
+  },
+  article: {
+    label: 'Article',
+    color: 'brand',
+    icon: FileText,
+    orderBg: 'bg-brand-50 text-brand-700 ring-brand-200/70',
+  },
+  pdf: {
+    label: 'PDF',
+    color: 'rose',
+    icon: FileDown,
+    orderBg: 'bg-rose-50 text-rose-700 ring-rose-200/70',
+  },
+  mixed: {
+    label: 'Mixed',
+    color: 'purple',
+    icon: Layers,
+    orderBg: 'bg-purple-50 text-purple-700 ring-purple-200/70',
+  },
+};
 
 const INITIAL_LESSON = {
   moduleTitle: 'Module 1',
@@ -44,6 +77,7 @@ export default function LessonBuilderPage() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editingLesson, setEditingLesson] = useState(null);
   const [form, setForm] = useState(INITIAL_LESSON);
+  const [editorTab, setEditorTab] = useState('write');
   const [videoFile, setVideoFile] = useState(null);
   const [saving, setSaving] = useState(false);
 
@@ -74,6 +108,7 @@ export default function LessonBuilderPage() {
   const openCreate = () => {
     setEditingLesson(null);
     setForm(INITIAL_LESSON);
+    setEditorTab('write');
     setVideoFile(null);
     setModalOpen(true);
   };
@@ -89,6 +124,7 @@ export default function LessonBuilderPage() {
       durationMinutes: lesson.video?.durationMinutes || 0,
       isPreview: Boolean(lesson.isPreview),
     });
+    setEditorTab('write');
     setVideoFile(null);
     setModalOpen(true);
   };
@@ -225,31 +261,40 @@ export default function LessonBuilderPage() {
         />
       ) : (
         <div className="space-y-3">
-          {lessons.map((lesson, idx) => (
-            <Card key={lesson._id} className="space-y-3">
-              <div className="flex flex-wrap items-start justify-between gap-3">
-                <div className="flex items-start gap-3">
-                  <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-brand-50 text-xs font-bold text-brand-700">
-                    {lesson.order}
-                  </span>
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-semibold text-brand-600">
-                        {lesson.moduleTitle}
-                      </span>
-                      <Badge color="slate">{lesson.contentType}</Badge>
-                      {lesson.isPreview && <Badge color="emerald">Free Preview</Badge>}
-                      {lesson.video?.durationMinutes > 0 && (
-                        <span className="text-xs text-slate-400">
-                          {lesson.video.durationMinutes} min
+          {lessons.map((lesson, idx) => {
+            const typeMeta =
+              CONTENT_TYPE_META[lesson.contentType] || CONTENT_TYPE_META.article;
+            const TypeIcon = typeMeta.icon;
+            return (
+              <Card key={lesson._id} className="space-y-3">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div className="flex items-start gap-3">
+                    <span
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-xs font-bold ring-1 ring-inset tabular-nums ${typeMeta.orderBg}`}
+                    >
+                      {lesson.order}
+                    </span>
+                    <div>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-xs font-semibold text-brand-600">
+                          {lesson.moduleTitle}
                         </span>
-                      )}
+                        <Badge color={typeMeta.color}>
+                          <TypeIcon className="w-3 h-3" />
+                          {typeMeta.label}
+                        </Badge>
+                        {lesson.isPreview && <Badge color="emerald">Free Preview</Badge>}
+                        {lesson.video?.durationMinutes > 0 && (
+                          <span className="text-xs text-slate-400 tabular-nums">
+                            {lesson.video.durationMinutes} min
+                          </span>
+                        )}
+                      </div>
+                      <h3 className="text-base font-semibold text-slate-900 mt-0.5">
+                        {lesson.title}
+                      </h3>
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900 mt-0.5">
-                      {lesson.title}
-                    </h3>
                   </div>
-                </div>
 
                 <div className="flex items-center gap-1.5">
                   <Button
@@ -337,7 +382,8 @@ export default function LessonBuilderPage() {
                 </label>
               </div>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -377,13 +423,58 @@ export default function LessonBuilderPage() {
             onChange={(e) => setForm({ ...form, title: e.target.value })}
           />
 
-          <Textarea
-            label="Lesson Body (Markdown Supported — also powers AI Tutor & Quiz Generator)"
-            rows={7}
-            placeholder="### Key Concepts&#10;Write clear explanations, examples, and code snippets..."
-            value={form.content}
-            onChange={(e) => setForm({ ...form, content: e.target.value })}
-          />
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <label className="block text-sm font-medium text-slate-700">
+                Lesson Body (Markdown Supported — powers AI Tutor &amp; Quiz Generator)
+              </label>
+              <div className="inline-flex rounded-lg border border-slate-200/90 bg-slate-100/80 p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setEditorTab('write')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                    editorTab === 'write'
+                      ? 'bg-white text-slate-900 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  <PenLine className="w-3.5 h-3.5" />
+                  Write
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setEditorTab('preview')}
+                  className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-semibold transition-all ${
+                    editorTab === 'preview'
+                      ? 'bg-white text-brand-700 shadow-xs'
+                      : 'text-slate-500 hover:text-slate-800'
+                  }`}
+                >
+                  <Eye className="w-3.5 h-3.5" />
+                  Preview
+                </button>
+              </div>
+            </div>
+
+            {editorTab === 'write' ? (
+              <Textarea
+                rows={7}
+                placeholder="### Key Concepts&#10;Write clear explanations, examples, and code snippets..."
+                value={form.content}
+                onChange={(e) => setForm({ ...form, content: e.target.value })}
+              />
+            ) : (
+              <div className="min-h-[172px] max-h-[280px] overflow-y-auto rounded-xl border border-slate-200/90 bg-slate-50/60 p-4">
+                {form.content.trim() ? (
+                  <MarkdownText content={form.content} />
+                ) : (
+                  <p className="text-xs text-slate-400 italic py-10 text-center">
+                    Nothing to preview yet. Switch to Write to add Markdown headings, lists, or code blocks.
+                  </p>
+                )}
+              </div>
+            )}
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <Input

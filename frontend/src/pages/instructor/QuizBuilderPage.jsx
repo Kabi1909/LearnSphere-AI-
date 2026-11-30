@@ -25,6 +25,12 @@ import { PageDetailSkeleton } from '../../components/common/Skeleton';
 import { useToast } from '../../hooks/useToast';
 import { formatRelativeTime } from '../../utils/formatters';
 
+const DIFFICULTY_META = {
+  easy: { label: 'Easy', color: 'emerald' },
+  medium: { label: 'Medium', color: 'amber' },
+  hard: { label: 'Hard', color: 'rose' },
+};
+
 const blankQuestion = () => ({
   questionText: '',
   questionType: 'mcq',
@@ -261,11 +267,15 @@ export default function QuizBuilderPage() {
         }
         actions={
           <>
-            <Button variant="secondary" onClick={() => setAiModalOpen(true)}>
-              <Sparkles className="w-4 h-4 text-brand-600" />
+            <button
+              type="button"
+              onClick={() => setAiModalOpen(true)}
+              className="group inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 hover:from-brand-700 hover:via-indigo-700 hover:to-violet-700 active:scale-[0.98] transition-all"
+            >
+              <Sparkles className="w-4 h-4 text-amber-200 group-hover:rotate-12 transition-transform" />
               Generate with AI
-            </Button>
-            <Button onClick={openCreate}>
+            </button>
+            <Button variant="secondary" onClick={openCreate}>
               <Plus className="w-4 h-4" />
               Create Quiz
             </Button>
@@ -279,39 +289,51 @@ export default function QuizBuilderPage() {
           title="No quizzes yet"
           description="Create a manual quiz or let LearnSphere AI generate draft questions from your lesson content."
           action={
-            <div className="flex gap-2">
-              <Button variant="secondary" onClick={() => setAiModalOpen(true)}>
-                <Sparkles className="w-4 h-4 text-brand-600" />
+            <div className="flex flex-wrap items-center justify-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setAiModalOpen(true)}
+                className="group inline-flex items-center justify-center gap-2 rounded-lg bg-gradient-to-r from-brand-600 via-indigo-600 to-violet-600 px-4 py-2 text-sm font-semibold text-white shadow-md shadow-indigo-500/25 hover:shadow-lg hover:shadow-indigo-500/35 hover:from-brand-700 hover:via-indigo-700 hover:to-violet-700 active:scale-[0.98] transition-all"
+              >
+                <Sparkles className="w-4 h-4 text-amber-200 group-hover:rotate-12 transition-transform" />
                 Generate with AI
+              </button>
+              <Button variant="secondary" onClick={openCreate}>
+                <Plus className="w-4 h-4" />
+                Create Quiz
               </Button>
-              <Button onClick={openCreate}>Create Quiz</Button>
             </div>
           }
         />
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {quizzes.map((q) => (
-            <Card key={q._id} className="flex flex-wrap items-center justify-between gap-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2 mb-1">
-                  <Badge color={q.isPublished ? 'emerald' : 'amber'}>
-                    {q.isPublished ? 'Published' : 'Draft'}
-                  </Badge>
-                  <Badge color="slate">{q.difficulty}</Badge>
-                  {q.generatedByAI && (
-                    <Badge color="purple">
-                      <Sparkles className="w-3 h-3" />
-                      AI Generated
+          {quizzes.map((q) => {
+            const diffMeta =
+              DIFFICULTY_META[q.difficulty] || DIFFICULTY_META.medium;
+            return (
+              <Card key={q._id} className="flex flex-wrap items-center justify-between gap-4">
+                <div>
+                  <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                    <Badge color={q.isPublished ? 'emerald' : 'amber'}>
+                      {q.isPublished ? 'Published' : 'Draft'}
                     </Badge>
-                  )}
+                    <Badge color={diffMeta.color} dot>
+                      {diffMeta.label}
+                    </Badge>
+                    {q.generatedByAI && (
+                      <Badge color="purple">
+                        <Sparkles className="w-3 h-3" />
+                        AI Generated
+                      </Badge>
+                    )}
+                  </div>
+                  <h3 className="text-base font-semibold text-slate-900">{q.title}</h3>
+                  <p className="text-xs text-slate-500 mt-1 tabular-nums">
+                    {q.questions?.length || 0} questions · {q.totalPoints} pts · Pass ≥{' '}
+                    {q.passingScorePercent}% ·{' '}
+                    {q.timeLimitMinutes > 0 ? `${q.timeLimitMinutes} min` : 'Untimed'}
+                  </p>
                 </div>
-                <h3 className="text-base font-semibold text-slate-900">{q.title}</h3>
-                <p className="text-xs text-slate-500 mt-1">
-                  {q.questions?.length || 0} questions · {q.totalPoints} pts · Pass ≥{' '}
-                  {q.passingScorePercent}% ·{' '}
-                  {q.timeLimitMinutes > 0 ? `${q.timeLimitMinutes} min` : 'Untimed'}
-                </p>
-              </div>
 
               <div className="flex flex-wrap items-center gap-2">
                 <Button size="sm" variant="secondary" onClick={() => togglePublish(q)}>
@@ -335,7 +357,8 @@ export default function QuizBuilderPage() {
                 </Button>
               </div>
             </Card>
-          ))}
+            );
+          })}
         </div>
       )}
 
@@ -429,92 +452,120 @@ export default function QuizBuilderPage() {
               </Button>
             </div>
 
-            {form.questions.map((q, qIdx) => (
-              <div
-                key={qIdx}
-                className="rounded-xl border border-slate-200 bg-slate-50 p-4 space-y-3"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-brand-700">
-                    Question #{qIdx + 1}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <select
-                      value={q.questionType}
-                      onChange={(e) => handleTypeChange(qIdx, e.target.value)}
-                      className="rounded border border-slate-300 px-2 py-1 text-xs bg-white"
-                    >
-                      <option value="mcq">Multiple Choice</option>
-                      <option value="true_false">True / False</option>
-                    </select>
-                    <input
-                      type="number"
-                      min={1}
-                      max={20}
-                      value={q.points}
-                      onChange={(e) => updateQuestion(qIdx, { points: e.target.value })}
-                      className="w-16 rounded border border-slate-300 px-2 py-1 text-xs bg-white"
-                      title="Points"
-                    />
-                    {form.questions.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setForm((prev) => ({
-                            ...prev,
-                            questions: prev.questions.filter((_, i) => i !== qIdx),
-                          }))
-                        }
-                        className="text-xs text-rose-600 hover:underline"
-                      >
-                        Remove
-                      </button>
-                    )}
-                  </div>
-                </div>
-
-                <Input
-                  required
-                  placeholder="Enter the question..."
-                  value={q.questionText}
-                  onChange={(e) => updateQuestion(qIdx, { questionText: e.target.value })}
-                />
-
-                <div className="space-y-2">
-                  <p className="text-xs font-medium text-slate-600">
-                    Options (select the correct answer):
-                  </p>
-                  {q.options.map((opt, optIdx) => (
-                    <div key={optIdx} className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name={`correct-${qIdx}`}
-                        checked={Number(q.correctOptionIndex) === optIdx}
-                        onChange={() =>
-                          updateQuestion(qIdx, { correctOptionIndex: optIdx })
-                        }
-                      />
-                      <input
-                        required
-                        disabled={q.questionType === 'true_false'}
-                        value={opt}
-                        placeholder={`Option ${optIdx + 1}`}
-                        onChange={(e) =>
-                          handleOptionChange(qIdx, optIdx, e.target.value)
-                        }
-                        className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs disabled:bg-slate-100"
-                      />
+            {form.questions.map((q, qIdx) => {
+              const editorDiff =
+                DIFFICULTY_META[form.difficulty] || DIFFICULTY_META.medium;
+              return (
+                <div
+                  key={qIdx}
+                  className="rounded-xl border border-slate-200/90 bg-white p-4 space-y-3 shadow-xs"
+                >
+                  <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-slate-100">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="inline-flex h-6 items-center rounded-md bg-brand-50 px-2 text-xs font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70 tabular-nums">
+                        Q{qIdx + 1}
+                      </span>
+                      <Badge color={editorDiff.color} dot>
+                        {editorDiff.label}
+                      </Badge>
+                      <Badge color="slate">
+                        {q.questionType === 'true_false' ? 'True / False' : 'MCQ'}
+                      </Badge>
                     </div>
-                  ))}
-                </div>
+                    <div className="flex items-center gap-2">
+                      <select
+                        value={q.questionType}
+                        onChange={(e) => handleTypeChange(qIdx, e.target.value)}
+                        className="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white hover:border-slate-300 focus:border-brand-500 focus:outline-none"
+                      >
+                        <option value="mcq">Multiple Choice</option>
+                        <option value="true_false">True / False</option>
+                      </select>
+                      <input
+                        type="number"
+                        min={1}
+                        max={20}
+                        value={q.points}
+                        onChange={(e) => updateQuestion(qIdx, { points: e.target.value })}
+                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs font-medium text-slate-700 bg-white tabular-nums focus:border-brand-500 focus:outline-none"
+                        title="Points"
+                      />
+                      {form.questions.length > 1 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setForm((prev) => ({
+                              ...prev,
+                              questions: prev.questions.filter((_, i) => i !== qIdx),
+                            }))
+                          }
+                          className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:underline"
+                        >
+                          Remove
+                        </button>
+                      )}
+                    </div>
+                  </div>
 
-                <Input
-                  placeholder="Answer explanation shown to students after submission (optional)"
-                  value={q.explanation}
-                  onChange={(e) => updateQuestion(qIdx, { explanation: e.target.value })}
-                />
-              </div>
-            ))}
+                  <Input
+                    required
+                    placeholder="Enter the question..."
+                    value={q.questionText}
+                    onChange={(e) => updateQuestion(qIdx, { questionText: e.target.value })}
+                  />
+
+                  <div className="space-y-2">
+                    <p className="text-xs font-medium text-slate-600">
+                      Options (select the correct answer):
+                    </p>
+                    {q.options.map((opt, optIdx) => {
+                      const isCorrectOpt = Number(q.correctOptionIndex) === optIdx;
+                      return (
+                        <div
+                          key={optIdx}
+                          className={`flex items-center gap-2.5 rounded-lg border px-2.5 py-1.5 transition-colors ${
+                            isCorrectOpt
+                              ? 'border-emerald-300 bg-emerald-50/60'
+                              : 'border-slate-200/80 bg-slate-50/50'
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={`correct-${qIdx}`}
+                            checked={isCorrectOpt}
+                            onChange={() =>
+                              updateQuestion(qIdx, { correctOptionIndex: optIdx })
+                            }
+                            className="text-emerald-600 focus:ring-emerald-500"
+                          />
+                          <input
+                            required
+                            disabled={q.questionType === 'true_false'}
+                            value={opt}
+                            placeholder={`Option ${optIdx + 1}`}
+                            onChange={(e) =>
+                              handleOptionChange(qIdx, optIdx, e.target.value)
+                            }
+                            className="flex-1 rounded-md border border-slate-200/80 bg-white px-2.5 py-1 text-xs text-slate-800 disabled:bg-slate-100 focus:border-brand-500 focus:outline-none"
+                          />
+                          {isCorrectOpt && (
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 pr-1">
+                              Correct
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <Input
+                    placeholder="Answer explanation shown to students after submission (optional)"
+                    value={q.explanation}
+                    onChange={(e) => updateQuestion(qIdx, { explanation: e.target.value })}
+                  />
+                </div>
+              );
+            })}
           </div>
 
           <label className="flex items-center gap-2 text-sm text-slate-700 cursor-pointer">
