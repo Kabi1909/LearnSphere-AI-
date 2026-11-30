@@ -6,8 +6,10 @@ import {
   Database,
   Layout,
   Palette,
+  Play,
   Shield,
   Smartphone,
+  Sparkles,
 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
@@ -81,6 +83,8 @@ export function CourseCover({
   category = '',
   level,
   durationText,
+  showAiBadge = true,
+  showHoverPlay = true,
   className = 'h-44',
   iconSize = 'w-11 h-11',
   children,
@@ -123,9 +127,9 @@ export function CourseCover({
             alt={title || category || 'Course cover'}
             loading="lazy"
             onError={handleImageError}
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-105"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/50 via-slate-950/10 to-slate-950/20 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-slate-950/65 via-slate-950/15 to-transparent pointer-events-none" />
         </>
       ) : (
         <>
@@ -145,21 +149,40 @@ export function CourseCover({
         </>
       )}
 
-      {/* Optional frosted-glass top overlays */}
+      {/* Frosted glass top overlay pills */}
       {(level || durationText) && (
         <div className="absolute top-3 inset-x-3 flex items-center justify-between gap-2 pointer-events-none">
           {level ? (
-            <span className="rounded-full bg-slate-950/45 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold capitalize text-white ring-1 ring-white/25 shadow-xs">
+            <span className="rounded-full bg-white/90 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold capitalize text-slate-800 ring-1 ring-white/70 shadow-sm">
               {level}
             </span>
           ) : (
             <span />
           )}
           {durationText && (
-            <span className="rounded-full bg-slate-950/45 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-white ring-1 ring-white/25 tabular-nums shadow-xs">
+            <span className="rounded-full bg-white/90 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 ring-1 ring-white/70 tabular-nums shadow-sm">
               {durationText}
             </span>
           )}
+        </div>
+      )}
+
+      {/* Subtle centered hover play affordance */}
+      {showHoverPlay && (
+        <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-0 scale-90 transition-all duration-300 ease-out group-hover:opacity-100 group-hover:scale-100">
+          <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/25 backdrop-blur-md text-white ring-1 ring-white/50 shadow-lg">
+            <Play className="w-4 h-4 fill-white ml-0.5" />
+          </span>
+        </div>
+      )}
+
+      {/* Bottom-left frosted AI Tutor badge */}
+      {showAiBadge && (
+        <div className="pointer-events-none absolute bottom-3 left-3">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/90 backdrop-blur-md px-2.5 py-0.5 text-[11px] font-semibold text-brand-700 ring-1 ring-white/70 shadow-sm">
+            <Sparkles className="w-3 h-3 text-brand-600" />
+            AI Tutor
+          </span>
         </div>
       )}
 

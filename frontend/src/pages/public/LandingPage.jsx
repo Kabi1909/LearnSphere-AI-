@@ -4,10 +4,15 @@ import {
   BarChart3,
   BookOpen,
   Bot,
+  BrainCircuit,
   CheckCircle2,
+  ChevronDown,
   ClipboardCheck,
   Clock,
+  Code2,
   GraduationCap,
+  Layers,
+  Layout,
   ShieldCheck,
   Sparkles,
   Users,
@@ -53,6 +58,57 @@ const PREVIEW_TABS = [
   },
 ];
 
+const STUDENT_QA_SAMPLES = [
+  {
+    chip: 'HttpOnly cookies?',
+    question: 'Why store refresh tokens in HttpOnly cookies instead of localStorage?',
+    highlight: 'HttpOnly cookies',
+    answer:
+      'cannot be accessed by client-side JavaScript, preventing XSS token theft while enabling silent session rotation.',
+  },
+  {
+    chip: 'How RBAC works',
+    question: 'How does the backend enforce Student vs Instructor permissions?',
+    highlight: 'authorize() RBAC guards',
+    answer:
+      'verify JWT role claims and check course ownership inside Express services before any write operation executes.',
+  },
+  {
+    chip: 'Quiz grading',
+    question: 'Are quiz answer keys visible in the browser before submitting?',
+    highlight: 'Server-side serialization',
+    answer:
+      'strips correctOptionIndex and explanations from GET payloads, grading attempts strictly on the server.',
+  },
+];
+
+const PLATFORM_HIGHLIGHTS = [
+  {
+    title: 'Google Gemini AI',
+    subtitle: 'Lesson-grounded tutor & quiz generator',
+    icon: Sparkles,
+    accent: 'bg-brand-50 text-brand-600 ring-brand-200/70',
+  },
+  {
+    title: 'Server-Side Grading',
+    subtitle: 'Tamper-proof scoring & instant feedback',
+    icon: Zap,
+    accent: 'bg-emerald-50 text-emerald-600 ring-emerald-200/70',
+  },
+  {
+    title: '3 Role Workspaces',
+    subtitle: 'Student, Instructor & Admin RBAC flows',
+    icon: Layers,
+    accent: 'bg-purple-50 text-purple-600 ring-purple-200/70',
+  },
+  {
+    title: 'Live Analytics',
+    subtitle: 'MongoDB aggregations with Recharts UI',
+    icon: BarChart3,
+    accent: 'bg-sky-50 text-sky-600 ring-sky-200/70',
+  },
+];
+
 const HOW_IT_WORKS = [
   {
     step: '01',
@@ -77,11 +133,63 @@ const HOW_IT_WORKS = [
   },
 ];
 
+const LEARNING_TRACKS = [
+  {
+    title: 'Full-Stack Engineering',
+    subtitle: 'MongoDB, Express REST APIs, React & JWT security workflows',
+    to: '/courses?category=Web%20Development',
+    icon: Code2,
+    iconBg: 'from-brand-600 to-cyan-500 shadow-brand-500/25',
+    badge: 'Backend + API',
+  },
+  {
+    title: 'AI & Machine Learning',
+    subtitle: 'Google Gemini SDK, context grounding & structured quiz pipelines',
+    to: '/courses?category=Artificial%20Intelligence',
+    icon: BrainCircuit,
+    iconBg: 'from-violet-600 to-indigo-600 shadow-violet-500/25',
+    badge: 'Gemini Native',
+  },
+  {
+    title: 'Frontend Systems',
+    subtitle: 'Accessible React UI architecture, Tailwind CSS & Recharts telemetry',
+    to: '/courses?category=Frontend%20Engineering',
+    icon: Layout,
+    iconBg: 'from-emerald-600 to-teal-500 shadow-emerald-500/25',
+    badge: 'Design + UI',
+  },
+];
+
+const FAQ_ITEMS = [
+  {
+    question: 'How does the Gemini AI Learning Assistant stay accurate?',
+    answer:
+      'Whenever a student opens the AI Tutor inside a lesson or launches a course-bound session, the backend loads the active course description and lesson Markdown into Gemini system instructions—keeping explanations strictly grounded in your curriculum.',
+  },
+  {
+    question: 'How are online quizzes secured against cheating?',
+    answer:
+      'Question answer keys (correctOptionIndex) and answer explanations are stripped from student GET responses by the server. Submissions are validated, graded, and logged exclusively on the backend before returning results.',
+  },
+  {
+    question: 'Can I test Student, Instructor, and Admin dashboards immediately?',
+    answer:
+      'Yes! Visit the Sign In page and use the one-click .edu quick-fill demo pills (student@learnsphere.edu, instructor@learnsphere.edu, or admin@learnsphere.edu) to explore every role workspace instantly.',
+  },
+  {
+    question: 'What happens if external Gemini or Cloudinary keys are missing?',
+    answer:
+      'LearnSphere AI ships with automatic resilience: AI chat, lesson summaries, and quiz generation gracefully fall back to a grounded demo mode, while image, video, and PDF uploads fall back seamlessly to local /uploads storage.',
+  },
+];
+
 export default function LandingPage() {
   const { user, isAuthenticated } = useAuth();
   const [featuredCourses, setFeaturedCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
   const [activePreview, setActivePreview] = useState('student');
+  const [activeQaIdx, setActiveQaIdx] = useState(0);
+  const [openFaqIdx, setOpenFaqIdx] = useState(0);
 
   useEffect(() => {
     courseApi
@@ -93,6 +201,7 @@ export default function LandingPage() {
 
   const currentTabMeta =
     PREVIEW_TABS.find((t) => t.id === activePreview) || PREVIEW_TABS[0];
+  const currentQa = STUDENT_QA_SAMPLES[activeQaIdx] || STUDENT_QA_SAMPLES[0];
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] flex flex-col">
@@ -197,9 +306,26 @@ export default function LandingPage() {
                 })}
               </div>
 
-              {/* Preview Window Frame */}
+              {/* Preview Window Frame + Floating Glass Telemetry Badges */}
               <div className="relative">
                 <div className="pointer-events-none absolute -inset-2 rounded-3xl bg-gradient-to-tr from-brand-500/15 via-indigo-400/10 to-sky-400/15 blur-xl" />
+
+                {/* Floating Glass Badge 1: Top-Right */}
+                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -top-4 -right-3 z-20 pointer-events-none">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                    <Zap className="w-3 h-3" />
+                  </span>
+                  <span>⚡ Server-Side Auto-Grading</span>
+                </div>
+
+                {/* Floating Glass Badge 2: Bottom-Left */}
+                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/90 backdrop-blur-md border border-slate-200/80 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -bottom-4 -left-3 z-20 pointer-events-none">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-600">
+                    <Sparkles className="w-3 h-3" />
+                  </span>
+                  <span>✦ Lesson-Grounded Gemini AI</span>
+                </div>
+
                 <div className="relative rounded-2xl border border-slate-200/90 bg-white shadow-modal overflow-hidden">
                   {/* Window Top Bar */}
                   <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/85 px-4 py-3">
@@ -251,12 +377,38 @@ export default function LandingPage() {
                             Lesson Grounded
                           </span>
                         </div>
-                        <div className="rounded-lg bg-brand-600 text-white px-3 py-2 text-xs ml-8">
-                          Why store refresh tokens in HttpOnly cookies instead of localStorage?
+
+                        {/* Interactive Sample Question Pills */}
+                        <div className="flex flex-wrap gap-1.5">
+                          {STUDENT_QA_SAMPLES.map((sample, idx) => {
+                            const selected = idx === activeQaIdx;
+                            return (
+                              <button
+                                key={sample.chip}
+                                type="button"
+                                onClick={() => setActiveQaIdx(idx)}
+                                className={`rounded-full px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                                  selected
+                                    ? 'bg-brand-600 text-white shadow-xs'
+                                    : 'border border-brand-200/80 bg-white text-brand-700 hover:bg-brand-50'
+                                }`}
+                              >
+                                {sample.chip}
+                              </button>
+                            );
+                          })}
                         </div>
-                        <div className="rounded-lg bg-white border border-slate-200/80 px-3 py-2.5 text-xs text-slate-700 leading-relaxed shadow-xs">
-                          <span className="font-semibold text-slate-900">HttpOnly cookies</span>{' '}
-                          cannot be accessed by client-side JavaScript, preventing XSS token theft while enabling silent session rotation.
+
+                        <div key={activeQaIdx} className="space-y-2.5 animate-fade-in">
+                          <div className="rounded-lg bg-brand-600 text-white px-3 py-2 text-xs ml-8 shadow-xs">
+                            {currentQa.question}
+                          </div>
+                          <div className="rounded-lg bg-white border border-slate-200/80 px-3 py-2.5 text-xs text-slate-700 leading-relaxed shadow-xs">
+                            <span className="font-semibold text-slate-900">
+                              {currentQa.highlight}
+                            </span>{' '}
+                            {currentQa.answer}
+                          </div>
                         </div>
                       </div>
 
@@ -415,6 +567,37 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* Platform Highlights Horizontal Strip */}
+      <section className="border-b border-slate-200/80 bg-white/95 backdrop-blur-sm w-full">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {PLATFORM_HIGHLIGHTS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div
+                  key={item.title}
+                  className="flex items-center gap-3.5 rounded-xl border border-slate-200/70 bg-slate-50/60 px-4 py-3 transition-all hover:bg-white hover:shadow-xs"
+                >
+                  <div
+                    className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ring-1 ring-inset ${item.accent}`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-slate-900 truncate">
+                      {item.title}
+                    </p>
+                    <p className="text-[11px] text-slate-500 truncate mt-0.5">
+                      {item.subtitle}
+                    </p>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
       {/* 3-Step "How It Works" Visual Strip */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-6 w-full">
         <div className="text-center max-w-2xl mx-auto mb-10">
@@ -479,7 +662,7 @@ export default function LandingPage() {
           <Card
             padding={false}
             hover
-            className="group lg:col-span-7 overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white to-brand-50/40"
+            className="group lg:col-span-7 overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white to-brand-50/40 transition-all duration-200 hover:border-brand-300/80"
           >
             <div>
               <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100 bg-brand-50/50">
@@ -524,7 +707,7 @@ export default function LandingPage() {
           <Card
             padding={false}
             hover
-            className="group lg:col-span-5 overflow-hidden flex flex-col justify-between"
+            className="group lg:col-span-5 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-brand-300/80"
           >
             <div>
               <div className="relative h-44 sm:h-48 w-full overflow-hidden border-b border-slate-100 bg-purple-50/50">
@@ -560,7 +743,7 @@ export default function LandingPage() {
           <Card
             padding={false}
             hover
-            className="group lg:col-span-5 overflow-hidden flex flex-col justify-between"
+            className="group lg:col-span-5 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-brand-300/80"
           >
             <div>
               <div className="relative h-40 sm:h-44 w-full overflow-hidden border-b border-slate-100 bg-emerald-50/50">
@@ -590,7 +773,7 @@ export default function LandingPage() {
           <Card
             padding={false}
             hover
-            className="group lg:col-span-7 overflow-hidden flex flex-col justify-between"
+            className="group lg:col-span-7 overflow-hidden flex flex-col justify-between transition-all duration-200 hover:border-brand-300/80"
           >
             <div>
               <div className="relative h-40 sm:h-44 w-full overflow-hidden border-b border-slate-100 bg-sky-50/50">
@@ -664,7 +847,7 @@ export default function LandingPage() {
                 key={card.role}
                 padding={false}
                 hover
-                className={`group overflow-hidden border-t-4 ${card.borderTop}`}
+                className={`group overflow-hidden border-t-4 flex flex-col transition-all duration-200 hover:border-brand-300/80 ${card.borderTop}`}
               >
                 <div className="relative h-36 w-full overflow-hidden border-b border-slate-100 bg-slate-50">
                   <img
@@ -675,23 +858,96 @@ export default function LandingPage() {
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-slate-950/15 via-transparent to-transparent pointer-events-none" />
                 </div>
-                <div className="p-5">
-                  <div className="flex items-center gap-2.5 mb-3">
-                    <div className={`rounded-lg p-2 ring-1 ring-inset ${card.accent}`}>
-                      <Icon className="w-4 h-4" />
+                <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                  <div>
+                    <div className="flex items-center gap-2.5 mb-3">
+                      <div className={`rounded-lg p-2 ring-1 ring-inset ${card.accent}`}>
+                        <Icon className="w-4 h-4" />
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900">{card.role}</h3>
                     </div>
-                    <h3 className="text-base font-bold text-slate-900">{card.role}</h3>
+                    <ul className="space-y-2 text-sm text-slate-600">
+                      {card.points.map((pt) => (
+                        <li key={pt} className="flex items-start gap-2">
+                          <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+                          <span>{pt}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                  <ul className="space-y-2 text-sm text-slate-600">
-                    {card.points.map((pt) => (
-                      <li key={pt} className="flex items-start gap-2">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
-                        <span>{pt}</span>
-                      </li>
-                    ))}
-                  </ul>
+
+                  <div className="pt-3 border-t border-slate-100">
+                    <Link
+                      to="/login"
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-600 hover:text-brand-700 transition-colors"
+                    >
+                      <span>Try Demo</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </Link>
+                  </div>
                 </div>
               </Card>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Curated Learning Tracks Strip */}
+      <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-12 w-full">
+        <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <div>
+            <Badge color="brand" className="mb-2">
+              Curated Paths
+            </Badge>
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900">
+              Explore by Track
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-500 mt-0.5">
+              Jump directly into a focused domain in the live catalog
+            </p>
+          </div>
+          <Link
+            to="/courses"
+            className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600 hover:text-brand-700"
+          >
+            Browse All Categories
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+          {LEARNING_TRACKS.map((track) => {
+            const Icon = track.icon;
+            return (
+              <Link key={track.title} to={track.to} className="group block">
+                <Card
+                  hover
+                  className="h-full flex flex-col justify-between gap-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300/80"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div
+                      className={`flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br text-white shadow-md transition-transform duration-300 group-hover:scale-105 ${track.iconBg}`}
+                    >
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <Badge color="slate">{track.badge}</Badge>
+                  </div>
+
+                  <div>
+                    <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
+                      {track.title}
+                    </h3>
+                    <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+                      {track.subtitle}
+                    </p>
+                  </div>
+
+                  <div className="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-semibold text-brand-600">
+                    <span>Browse Track</span>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-1" />
+                  </div>
+                </Card>
+              </Link>
             );
           })}
         </div>
@@ -743,21 +999,39 @@ export default function LandingPage() {
                       <div className="flex items-center justify-between gap-2 mb-2.5">
                         <Badge color="brand">{course.category}</Badge>
                       </div>
-                      <h3 className="text-base font-bold text-slate-900 group-hover:text-brand-600 transition-colors">
+                      <h3 className="text-base font-bold text-slate-900 leading-snug line-clamp-2 min-h-[2.75rem] group-hover:text-brand-600 transition-colors">
                         {course.title}
                       </h3>
                       <p className="mt-1.5 text-xs text-slate-600 line-clamp-2 leading-relaxed">
                         {course.description}
                       </p>
+                      {course.tags?.length > 0 && (
+                        <div className="mt-3 flex flex-wrap gap-1.5">
+                          {course.tags.slice(0, 3).map((tag) => (
+                            <span
+                              key={tag}
+                              className="inline-flex items-center rounded-md bg-slate-100/80 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-inset ring-slate-200/70"
+                            >
+                              #{tag}
+                            </span>
+                          ))}
+                        </div>
+                      )}
                     </div>
 
                     <div className="mt-4 pt-3.5 border-t border-slate-100 space-y-2.5">
-                      <div className="flex items-center gap-2">
-                        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70">
-                          {getInitials(course.instructorId?.name)}
-                        </span>
-                        <span className="text-xs font-medium text-slate-700 truncate">
-                          {course.instructorId?.name || 'Instructor'}
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[10px] font-bold text-brand-700 ring-1 ring-inset ring-brand-200/70">
+                            {getInitials(course.instructorId?.name)}
+                          </span>
+                          <span className="text-xs font-medium text-slate-700 truncate">
+                            {course.instructorId?.name || 'Instructor'}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400 group-hover:text-brand-600 transition-colors shrink-0">
+                          <span>Explore</span>
+                          <ArrowRight className="w-3 h-3 transition-transform duration-200 group-hover:translate-x-0.5" />
                         </span>
                       </div>
                       <div className="flex items-center justify-between text-xs text-slate-500">
@@ -777,6 +1051,66 @@ export default function LandingPage() {
             ))}
           </div>
         ) : null}
+      </section>
+
+      {/* Interactive FAQ Accordion */}
+      <section className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 pb-16 w-full">
+        <div className="text-center mb-8">
+          <Badge color="purple" className="mb-2.5">
+            FAQ
+          </Badge>
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
+            Frequently Asked Questions
+          </h2>
+          <p className="mt-1.5 text-sm text-slate-500">
+            Architecture, security, and AI capabilities at a glance
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          {FAQ_ITEMS.map((item, idx) => {
+            const isOpen = openFaqIdx === idx;
+            return (
+              <div
+                key={item.question}
+                className={`rounded-2xl border bg-white transition-all duration-200 ${
+                  isOpen
+                    ? 'border-brand-300/80 shadow-card'
+                    : 'border-slate-200/80 hover:border-slate-300'
+                }`}
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIdx(isOpen ? -1 : idx)}
+                  aria-expanded={isOpen}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                >
+                  <span className="text-sm sm:text-base font-bold text-slate-900">
+                    {item.question}
+                  </span>
+                  <span
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full transition-colors ${
+                      isOpen
+                        ? 'bg-brand-50 text-brand-600'
+                        : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    <ChevronDown
+                      className={`w-4 h-4 transition-transform duration-200 ${
+                        isOpen ? 'rotate-180' : ''
+                      }`}
+                    />
+                  </span>
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-4 pt-3 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 mt-0.5 animate-fade-in">
+                    {item.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
       </section>
 
       {/* Bold Gradient Bottom CTA Banner */}
@@ -847,13 +1181,112 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* 3-Column SaaS Footer */}
       <footer className="mt-auto border-t border-slate-200/80 bg-white">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
-          <div className="flex items-center gap-2 font-semibold text-slate-700">
-            <GraduationCap className="w-4 h-4 text-brand-600" />
-            LearnSphere AI
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-8">
+            {/* Column 1: Brand & Stack */}
+            <div className="md:col-span-5 space-y-3.5">
+              <Link to="/" className="inline-flex items-center gap-2.5">
+                <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-brand-600 to-indigo-700 text-white shadow-sm">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+                <span className="text-lg font-bold tracking-tight text-slate-900">
+                  LearnSphere <span className="text-brand-600">AI</span>
+                </span>
+              </Link>
+              <p className="text-xs sm:text-sm text-slate-500 leading-relaxed max-w-sm">
+                Full-stack AI-powered Learning Management System built for structured instruction, automated assessment, and lesson-grounded AI tutoring.
+              </p>
+              <div className="flex flex-wrap gap-1.5 pt-1">
+                {['React + Vite', 'Node + Express', 'MongoDB', 'Google Gemini'].map(
+                  (tech) => (
+                    <span
+                      key={tech}
+                      className="rounded-md border border-slate-200/90 bg-slate-50 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600"
+                    >
+                      {tech}
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+
+            {/* Column 2: Quick Navigation */}
+            <div className="md:col-span-3 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                Platform
+              </p>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                <li>
+                  <Link to="/" className="hover:text-brand-600 transition-colors">
+                    Home
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/courses" className="hover:text-brand-600 transition-colors">
+                    Course Catalog
+                  </Link>
+                </li>
+                <li>
+                  <a href="#features" className="hover:text-brand-600 transition-colors">
+                    Platform Features
+                  </a>
+                </li>
+                <li>
+                  <Link to="/login" className="hover:text-brand-600 transition-colors">
+                    Sign In
+                  </Link>
+                </li>
+                <li>
+                  <Link to="/register" className="hover:text-brand-600 transition-colors">
+                    Create Account
+                  </Link>
+                </li>
+              </ul>
+            </div>
+
+            {/* Column 3: Workspaces */}
+            <div className="md:col-span-4 space-y-3">
+              <p className="text-xs font-bold uppercase tracking-wider text-slate-900">
+                Role Workspaces
+              </p>
+              <ul className="space-y-2 text-xs sm:text-sm text-slate-600">
+                <li>
+                  <Link
+                    to={isAuthenticated && user?.role === 'student' ? '/student/dashboard' : '/login'}
+                    className="inline-flex items-center gap-1.5 hover:text-brand-600 transition-colors"
+                  >
+                    Student Learning Hub
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to={isAuthenticated && user?.role === 'instructor' ? '/instructor/dashboard' : '/login'}
+                    className="inline-flex items-center gap-1.5 hover:text-brand-600 transition-colors"
+                  >
+                    Instructor Studio &amp; Quiz AI
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to={isAuthenticated && user?.role === 'admin' ? '/admin/dashboard' : '/login'}
+                    className="inline-flex items-center gap-1.5 hover:text-brand-600 transition-colors"
+                  >
+                    Administrator Console
+                    <ArrowRight className="w-3 h-3" />
+                  </Link>
+                </li>
+              </ul>
+            </div>
           </div>
-          <p>AI-Powered Learning Management System · MERN + Google Gemini</p>
+
+          <div className="mt-10 pt-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+            <p>© {new Date().getFullYear()} LearnSphere AI. All rights reserved.</p>
+            <p>Secured with JWT Refresh Rotation, RBAC &amp; Zod Validation</p>
+          </div>
         </div>
       </footer>
     </div>
