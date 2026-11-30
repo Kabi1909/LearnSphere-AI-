@@ -60,25 +60,25 @@ const PREVIEW_TABS = [
 
 const STUDENT_QA_SAMPLES = [
   {
-    chip: 'HttpOnly cookies?',
+    chip: 'HttpOnly cookies',
     question: 'Why store refresh tokens in HttpOnly cookies instead of localStorage?',
     highlight: 'HttpOnly cookies',
     answer:
       'cannot be accessed by client-side JavaScript, preventing XSS token theft while enabling silent session rotation.',
   },
   {
-    chip: 'How RBAC works',
+    chip: 'JWT refresh',
+    question: 'How does silent JWT refresh keep students signed in securely?',
+    highlight: 'Axios 401 interceptors',
+    answer:
+      'rotate expired 15-minute access tokens automatically via /auth/refresh without interrupting video playback or quizzes.',
+  },
+  {
+    chip: 'RBAC checks',
     question: 'How does the backend enforce Student vs Instructor permissions?',
     highlight: 'authorize() RBAC guards',
     answer:
       'verify JWT role claims and check course ownership inside Express services before any write operation executes.',
-  },
-  {
-    chip: 'Quiz grading',
-    question: 'Are quiz answer keys visible in the browser before submitting?',
-    highlight: 'Server-side serialization',
-    answer:
-      'strips correctOptionIndex and explanations from GET payloads, grading attempts strictly on the server.',
   },
 ];
 
@@ -218,7 +218,7 @@ export default function LandingPage() {
       <PublicNavbar />
 
       {/* Crisp Light SaaS Mesh Hero */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-indigo-50/90 via-white to-sky-50/80">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-br from-indigo-50/95 via-white to-sky-100/75">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.35]"
           style={{
@@ -321,12 +321,13 @@ export default function LandingPage() {
                 })}
               </div>
 
-              {/* Preview Window Frame + Repositioned Floating Glass Telemetry Badges */}
+              {/* Preview Window Frame + Outer Frosted Glass Bezel + Floating Telemetry Badges */}
               <div className="relative">
-                <div className="pointer-events-none absolute -inset-3 rounded-3xl bg-gradient-to-tr from-brand-500/25 via-indigo-400/15 to-sky-400/25 blur-2xl" />
+                <div className="pointer-events-none absolute -top-10 -right-10 h-60 w-60 rounded-full bg-brand-400/20 blur-3xl" />
+                <div className="pointer-events-none absolute -bottom-10 -left-10 h-56 w-56 rounded-full bg-sky-400/25 blur-3xl" />
 
-                {/* Floating Glass Badge 1: Middle-Right Edge (never overlaps tab bar) */}
-                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute top-1/2 -translate-y-1/2 -right-4 z-20 pointer-events-none">
+                {/* Floating Glass Badge 1: Middle-Right Edge (never overlaps tab bar or browser header) */}
+                <div className="hidden xl:flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute top-1/2 -right-5 -translate-y-1/2 z-20 pointer-events-none">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
                     <Zap className="w-3 h-3" />
                   </span>
@@ -334,14 +335,16 @@ export default function LandingPage() {
                 </div>
 
                 {/* Floating Glass Badge 2: Bottom-Left Corner */}
-                <div className="hidden sm:inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -bottom-4 -left-3 z-20 pointer-events-none">
+                <div className="hidden sm:flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -bottom-5 -left-5 z-20 pointer-events-none">
                   <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-600">
                     <Sparkles className="w-3 h-3" />
                   </span>
                   <span>✦ Lesson-Grounded Gemini AI</span>
                 </div>
 
-                <div className="relative rounded-2xl border border-slate-200/90 ring-1 ring-slate-900/5 bg-white shadow-modal overflow-hidden">
+                {/* Outer Frosted Glass Bezel */}
+                <div className="relative rounded-3xl bg-white/60 p-2 backdrop-blur-md ring-1 ring-slate-900/10 shadow-[0_25px_65px_-15px_rgba(30,27,75,0.18)]">
+                  <div className="relative rounded-2xl border border-slate-200/90 bg-white overflow-hidden">
                   {/* Window Top Bar */}
                   <div className="flex items-center justify-between border-b border-slate-100 bg-gradient-to-b from-slate-50 to-white px-4 py-3">
                     <div className="flex items-center gap-1.5">
@@ -575,6 +578,7 @@ export default function LandingPage() {
                       </div>
                     </div>
                   )}
+                  </div>
                 </div>
               </div>
             </div>
@@ -1199,7 +1203,7 @@ export default function LandingPage() {
                   <Button
                     size="lg"
                     variant="secondary"
-                    className="rounded-xl border-white/25 bg-white text-brand-700 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-brand-50 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
+                    className="rounded-xl !border-white/80 !bg-white !text-brand-700 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] hover:!bg-indigo-50 hover:!text-brand-800 hover:!border-white hover:shadow-[0_10px_24px_-4px_rgba(255,255,255,0.28)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
                   >
                     Go to Dashboard
                     <ArrowRight className="w-4 h-4" />
@@ -1210,7 +1214,7 @@ export default function LandingPage() {
                   <Button
                     size="lg"
                     variant="secondary"
-                    className="rounded-xl border-white/25 bg-white text-brand-700 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] hover:bg-brand-50 hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
+                    className="rounded-xl !border-white/80 !bg-white !text-brand-700 shadow-[0_6px_18px_-4px_rgba(15,23,42,0.35),inset_0_1px_0_rgba(255,255,255,0.9)] hover:!bg-indigo-50 hover:!text-brand-800 hover:!border-white hover:shadow-[0_10px_24px_-4px_rgba(255,255,255,0.28)] hover:-translate-y-[1px] active:translate-y-0 active:scale-[0.98]"
                   >
                     Get Started Free
                     <ArrowRight className="w-4 h-4" />
