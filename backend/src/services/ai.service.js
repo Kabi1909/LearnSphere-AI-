@@ -1,7 +1,11 @@
 import { Type } from '@google/genai';
 import { z } from 'zod';
 import { env } from '../config/env.js';
-import { geminiClient, hasGemini } from '../config/gemini.js';
+import {
+  geminiClient,
+  generateGeminiContent,
+  hasGemini,
+} from '../config/gemini.js';
 import AIChatSession from '../models/AIChatSession.model.js';
 import Course from '../models/Course.model.js';
 import Enrollment from '../models/Enrollment.model.js';
@@ -276,7 +280,7 @@ export const sendSessionMessage = async (
     });
 
     try {
-      const response = await geminiClient.models.generateContent({
+      const response = await generateGeminiContent({
         model: env.GEMINI_MODEL,
         contents: recentHistory,
         config: {
@@ -287,11 +291,9 @@ export const sendSessionMessage = async (
       });
       replyText = response.text?.trim() || 'I could not generate a response. Please try rephrasing your question.';
     } catch (err) {
-      console.error('[Gemini Tutor Error]', err?.message || err);
-      throw new AppError(
-        'AI Learning Assistant is temporarily unavailable. Please verify your Gemini API configuration or try again.',
-        503
-      );
+      console.error('[Gemini Tutor Error]', err?.status || '', err?.message || err);
+      isDemoMode = true;
+      replyText = buildDemoTutorReply(message, course, lesson);
     }
   } else {
     replyText = buildDemoTutorReply(message, course, lesson);
@@ -349,7 +351,7 @@ export const generateQuizDraft = async (
   }
 
   let parsedQuiz;
-  const isDemoMode = !hasGemini;
+  let isDemoMode = !hasGemini;
 
   if (hasGemini && geminiClient) {
     const promptParts = [
@@ -411,7 +413,7 @@ export const generateQuizDraft = async (
     };
 
     try {
-      const response = await geminiClient.models.generateContent({
+      const response = await generateGeminiContent({
         model: env.GEMINI_MODEL,
         contents: promptParts.join('\n\n'),
         config: {
@@ -426,11 +428,17 @@ export const generateQuizDraft = async (
       const rawJson = JSON.parse(response.text);
       parsedQuiz = generatedQuizOutputSchema.parse(rawJson);
     } catch (err) {
-      console.error('[Gemini Quiz Generator Error]', err?.message || err);
-      throw new AppError(
-        'Failed to generate quiz with Gemini AI. Please try again or check your API key.',
-        503
-      );
+      console.error('[Gemini Quiz Generator Error]', err?.status || '', err?.message || err);
+      isDemoMode = true;
+      parsedQuiz = buildDemoQuizData({
+        course,
+        lesson,
+        topic,
+        difficulty,
+        questionCount,
+        questionType,
+        title,
+      });
     }
   } else {
     parsedQuiz = buildDemoQuizData({
@@ -472,6 +480,21 @@ export const generateQuizDraft = async (
   };
 };
 
+const buildDemoLessonSummary = (course, lesson, cleanText) =>
+  [
+    `> *AI Demo Mode (configure \`GEMINI_API_KEY\` for live Gemini summaries)*`,
+    '',
+    `### Overview — ${lesson.title}`,
+    cleanText
+      ? `${cleanText.slice(0, 320)}${cleanText.length > 320 ? '...' : ''}`
+      : `This lesson covers core principles of **${lesson.title}** inside **${course.title}**.`,
+    '',
+    `### Key Takeaways`,
+    `- Understand the main goal and practical workflow introduced in **${lesson.title}**.`,
+    `- Review any attached PDFs/videos before moving to the course assessment.`,
+    `- Use the **AI Tutor** drawer if you want deeper code examples or step-by-step walkthroughs.`,
+  ].join('\n');
+
 export const summarizeLesson = async (user, lessonId) => {
   const lesson = await Lesson.findById(lessonId);
   if (!lesson) {
@@ -498,12 +521,12 @@ export const summarizeLesson = async (user, lessonId) => {
   }
 
   const cleanText = stripHtmlAndTrim(lesson.content, MAX_CONTEXT_CHARS);
-  const isDemoMode = !hasGemini;
+  let isDemoMode = !hasGemini;
   let summary = '';
 
   if (hasGemini && geminiClient) {
     try {
-      const response = await geminiClient.models.generateContent({
+      const response = await generateGeminiContent({
         model: env.GEMINI_MODEL,
         contents: `Course: ${course.title}\nLesson: ${lesson.title}\n\nContent:\n${
           cleanText || 'No detailed article body provided; summarize based on the lesson title and course theme.'
@@ -517,23 +540,12 @@ export const summarizeLesson = async (user, lessonId) => {
       });
       summary = response.text?.trim() || '';
     } catch (err) {
-      console.error('[Gemini Summarize Error]', err?.message || err);
-      throw new AppError('Unable to summarize lesson right now', 503);
+      console.error('[Gemini Summarize Error]', err?.status || '', err?.message || err);
+      isDemoMode = true;
+      summary = buildDemoLessonSummary(course, lesson, cleanText);
     }
   } else {
-    summary = [
-      `> *AI Demo Mode (configure \`GEMINI_API_KEY\` for live Gemini summaries)*`,
-      '',
-      `### Overview — ${lesson.title}`,
-      cleanText
-        ? `${cleanText.slice(0, 320)}${cleanText.length > 320 ? '...' : ''}`
-        : `This lesson covers core principles of **${lesson.title}** inside **${course.title}**.`,
-      '',
-      `### Key Takeaways`,
-      `- Understand the main goal and practical workflow introduced in **${lesson.title}**.`,
-      `- Review any attached PDFs/videos before moving to the course assessment.`,
-      `- Use the **AI Tutor** drawer if you want deeper code examples or step-by-step walkthroughs.`,
-    ].join('\n');
+    summary = buildDemoLessonSummary(course, lesson, cleanText);
   }
 
   return {
