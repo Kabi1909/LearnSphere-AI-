@@ -80,6 +80,20 @@
 .saas-table tbody tr:nth-child(11) { animation-delay: 300ms; }
 .saas-table tbody tr:nth-child(12) { animation-delay: 330ms; }
 
+@keyframes carousel-progress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+.animate-carousel-progress {
+  transform-origin: left;
+  animation: carousel-progress 5500ms linear forwards;
+}
+
 /* Accessibility: disable all movement for reduced-motion users */
 @media (prefers-reduced-motion: reduce) {
   .reveal-hidden {
@@ -93,6 +107,7 @@
   .animate-fade-in,
   .animate-scale-in,
   .animate-slide-up,
+  .animate-carousel-progress,
   .saas-table tbody tr {
     animation: none !important;
   }

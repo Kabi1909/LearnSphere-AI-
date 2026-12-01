@@ -28,6 +28,7 @@ import { CourseCover } from '../../components/common/CourseCover';
 import { CardGridSkeleton } from '../../components/common/Skeleton';
 import { PublicNavbar } from '../../components/layout/PublicNavbar';
 import { Reveal } from '../../components/common/Reveal';
+import { ShowcaseCarousel } from '../../components/common/ShowcaseCarousel';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLE_HOME_ROUTES } from '../../utils/constants';
 import { formatDuration, getInitials } from '../../utils/formatters';
@@ -235,18 +236,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy */}
             <div className="lg:col-span-6 space-y-6">
-              <div
-                style={{ animationDelay: '0ms' }}
-                className="animate-reveal-up inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] backdrop-blur"
-              >
-                <span className="relative flex h-2 w-2" aria-hidden="true">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-                </span>
-                <Sparkles className="w-3.5 h-3.5 text-brand-600" />
-                Powered by Google Gemini AI & Modern MERN
-              </div>
-
+              
               <h1
                 style={{ animationDelay: '90ms' }}
                 className="animate-reveal-up text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-900 leading-[1.08]"
@@ -645,6 +635,13 @@ export default function LandingPage() {
               })}
             </div>
           </Reveal>
+        </div>
+      </section>
+
+      {/* Interactive Visual Showcase Carousel */}
+      <section className="bg-[#F8FAFC] w-full">
+        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-2">
+          <ShowcaseCarousel />
         </div>
       </section>
 
