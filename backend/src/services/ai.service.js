@@ -2,6 +2,7 @@ import { Type } from '@google/genai';
 import { z } from 'zod';
 import { env } from '../config/env.js';
 import {
+  formatGeminiErrorReason,
   geminiClient,
   generateGeminiContent,
   hasGemini,
@@ -82,7 +83,7 @@ const loadGroundedContext = async (user, courseId, lessonId) => {
   return { course, lesson };
 };
 
-const buildDemoTutorReply = (userMessage, course, lesson) => {
+const buildDemoTutorReply = (userMessage, course, lesson, fallbackReason = '') => {
   const scopeLabel = lesson
     ? `**${course?.title || 'Course'} → ${lesson.title}**`
     : course
@@ -95,8 +96,12 @@ const buildDemoTutorReply = (userMessage, course, lesson) => {
       ? stripHtmlAndTrim(course.description, 240)
       : '';
 
+  const banner = fallbackReason
+    ? `> *AI Fallback Mode — Live Google Gemini request failed (${fallbackReason}). Check your API key, billing/quota, or backend terminal logs.*`
+    : `> *AI Demo Mode (set \`GEMINI_API_KEY\` in \`backend/.env\` to enable live Google Gemini responses)*`;
+
   return [
-    `> *AI Demo Mode (set \`GEMINI_API_KEY\` in \`backend/.env\` to enable live Google Gemini responses)*`,
+    banner,
     '',
     `Here is a guided explanation grounded in ${scopeLabel}:`,
     '',
@@ -293,7 +298,12 @@ export const sendSessionMessage = async (
     } catch (err) {
       console.error('[Gemini Tutor Error]', err?.status || '', err?.message || err);
       isDemoMode = true;
-      replyText = buildDemoTutorReply(message, course, lesson);
+      replyText = buildDemoTutorReply(
+        message,
+        course,
+        lesson,
+        formatGeminiErrorReason(err)
+      );
     }
   } else {
     replyText = buildDemoTutorReply(message, course, lesson);
@@ -480,9 +490,18 @@ export const generateQuizDraft = async (
   };
 };
 
-const buildDemoLessonSummary = (course, lesson, cleanText) =>
-  [
-    `> *AI Demo Mode (configure \`GEMINI_API_KEY\` for live Gemini summaries)*`,
+const buildDemoLessonSummary = (
+  course,
+  lesson,
+  cleanText,
+  fallbackReason = ''
+) => {
+  const banner = fallbackReason
+    ? `> *AI Fallback Mode — Live Google Gemini request failed (${fallbackReason}). Check your API key, billing/quota, or backend terminal logs.*`
+    : `> *AI Demo Mode (configure \`GEMINI_API_KEY\` for live Gemini summaries)*`;
+
+  return [
+    banner,
     '',
     `### Overview — ${lesson.title}`,
     cleanText
@@ -494,6 +513,7 @@ const buildDemoLessonSummary = (course, lesson, cleanText) =>
     `- Review any attached PDFs/videos before moving to the course assessment.`,
     `- Use the **AI Tutor** drawer if you want deeper code examples or step-by-step walkthroughs.`,
   ].join('\n');
+};
 
 export const summarizeLesson = async (user, lessonId) => {
   const lesson = await Lesson.findById(lessonId);
@@ -542,7 +562,12 @@ export const summarizeLesson = async (user, lessonId) => {
     } catch (err) {
       console.error('[Gemini Summarize Error]', err?.status || '', err?.message || err);
       isDemoMode = true;
-      summary = buildDemoLessonSummary(course, lesson, cleanText);
+      summary = buildDemoLessonSummary(
+        course,
+        lesson,
+        cleanText,
+        formatGeminiErrorReason(err)
+      );
     }
   } else {
     summary = buildDemoLessonSummary(course, lesson, cleanText);
