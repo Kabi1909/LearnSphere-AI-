@@ -28,7 +28,6 @@ import { CourseCover } from '../../components/common/CourseCover';
 import { CardGridSkeleton } from '../../components/common/Skeleton';
 import { PublicNavbar } from '../../components/layout/PublicNavbar';
 import { Reveal } from '../../components/common/Reveal';
-import { ShowcaseCarousel } from '../../components/common/ShowcaseCarousel';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLE_HOME_ROUTES } from '../../utils/constants';
 import { formatDuration, getInitials } from '../../utils/formatters';
@@ -635,13 +634,6 @@ export default function LandingPage() {
               })}
             </div>
           </Reveal>
-        </div>
-      </section>
-
-      {/* Interactive Visual Showcase Carousel */}
-      <section className="bg-[#F8FAFC] w-full">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-2">
-          <ShowcaseCarousel />
         </div>
       </section>
 
