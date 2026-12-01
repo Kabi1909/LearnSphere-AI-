@@ -27,7 +27,7 @@ function CircularScoreRing({ percentage = 0, passed = false }) {
   const strokeDashoffset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className="relative flex h-28 w-28 shrink-0 items-center justify-center">
+    <div className="animate-reveal-scale relative flex h-28 w-28 shrink-0 items-center justify-center">
       <svg className="h-28 w-28 -rotate-90" viewBox="0 0 104 104">
         <circle
           cx="52"
@@ -309,9 +309,10 @@ export default function QuizResultPage() {
             }
           />
         ) : (
-          filteredReview.map((item) => (
+          filteredReview.map((item, idx) => (
             <Card
               key={item.questionId || item.originalIndex}
+              revealDelay={Math.min(idx, 8) * 65}
               className={`space-y-3.5 border-l-4 ${
                 item.isCorrect ? 'border-l-emerald-500' : 'border-l-rose-500'
               }`}

@@ -26,6 +26,7 @@ import {
 } from '../../components/common/CourseCover';
 import { EmptyState } from '../../components/common/EmptyState';
 import { ProgressBar } from '../../components/common/ProgressBar';
+import { Reveal } from '../../components/common/Reveal';
 import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
 import { useAuth } from '../../hooks/useAuth';
@@ -39,7 +40,7 @@ function HeroProgressRing({ percentage = 0 }) {
   const offset = circumference - (clamped / 100) * circumference;
 
   return (
-    <div className="relative flex h-24 w-24 shrink-0 items-center justify-center">
+    <div className="animate-reveal-scale relative flex h-24 w-24 shrink-0 items-center justify-center">
       <svg className="h-24 w-24 -rotate-90" viewBox="0 0 92 92">
         <circle
           cx="46"
@@ -117,7 +118,7 @@ export default function StudentDashboard() {
   return (
     <div className="space-y-6">
       {/* Welcome Hero Card with Soft Indigo-to-Sky Gradient & Circular Progress Ring */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-indigo-600 to-sky-600 p-6 sm:p-7 text-white shadow-card-hover">
+      <Reveal className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-brand-600 via-indigo-600 to-sky-600 p-6 sm:p-7 text-white shadow-card-hover">
         <div
           className="pointer-events-none absolute inset-0 opacity-15"
           style={{
@@ -248,7 +249,7 @@ export default function StudentDashboard() {
             )}
           </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -316,11 +317,12 @@ export default function StudentDashboard() {
           />
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-            {enrollments.slice(0, 3).map((enr) => (
+            {enrollments.slice(0, 3).map((enr, idx) => (
               <Card
                 key={enr._id}
                 padding={false}
                 hover
+                revealDelay={idx * 80}
                 className="group overflow-hidden flex flex-col justify-between transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <CourseCover
@@ -373,7 +375,7 @@ export default function StudentDashboard() {
 
       {/* Charts */}
       <div className="pt-6 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+        <Card revealDelay={0}>
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">
               14-Day Learning Activity
@@ -392,7 +394,7 @@ export default function StudentDashboard() {
           />
         </Card>
 
-        <Card>
+        <Card revealDelay={90}>
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Course Progress Breakdown (%)

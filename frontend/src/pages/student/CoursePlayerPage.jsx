@@ -266,6 +266,7 @@ export default function CoursePlayerPage() {
         {!focusMode && (
           <Card
             padding={false}
+            reveal={false}
             className="lg:col-span-4 overflow-hidden lg:sticky lg:top-20 animate-fade-in"
           >
             <div className="px-4 py-3.5 border-b border-slate-100 bg-slate-50/80 flex items-center justify-between">
@@ -476,7 +477,7 @@ export default function CoursePlayerPage() {
             </Card>
           ) : (
             <>
-              <Card className="space-y-6">
+              <Card key={activeLesson._id} reveal={false} className="space-y-6 animate-reveal-up">
                 <div className="flex flex-wrap items-start justify-between gap-3 pb-4 border-b border-slate-100">
                   <div>
                     <div className="flex flex-wrap items-center gap-2 mb-1.5">

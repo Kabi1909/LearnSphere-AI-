@@ -345,7 +345,7 @@ export default function CourseModerationPage() {
         </TableContainer>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-          {filteredCourses.map((c) => {
+          {filteredCourses.map((c, idx) => {
             const statusMeta = STATUS_BADGE_MAP[c.status] || {
               color: 'slate',
               label: c.status,
@@ -357,6 +357,7 @@ export default function CourseModerationPage() {
                 key={c._id}
                 hover
                 padding={false}
+                revealDelay={Math.min(idx, 8) * 75}
                 className="group overflow-hidden flex flex-col"
               >
                 <div className="relative h-40 overflow-hidden bg-slate-900">

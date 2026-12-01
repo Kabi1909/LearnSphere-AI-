@@ -20,6 +20,7 @@ import { Button } from '../../components/common/Button';
 import { Card } from '../../components/common/Card';
 import { CourseCover } from '../../components/common/CourseCover';
 import { EmptyState } from '../../components/common/EmptyState';
+import { Reveal } from '../../components/common/Reveal';
 import { CardGridSkeleton } from '../../components/common/Skeleton';
 import { useDebounce } from '../../hooks/useDebounce';
 import { formatDuration, getInitials } from '../../utils/formatters';
@@ -144,7 +145,7 @@ export default function CourseCatalogPage() {
   return (
     <div className="space-y-6">
       {/* Soft Gradient Discovery Banner */}
-      <div className="relative overflow-hidden rounded-2xl border border-brand-200/70 bg-gradient-to-br from-white via-brand-50/55 to-sky-50/75 p-6 sm:p-7 shadow-card">
+      <Reveal className="relative overflow-hidden rounded-2xl border border-brand-200/70 bg-gradient-to-br from-white via-brand-50/55 to-sky-50/75 p-6 sm:p-7 shadow-card">
         <div
           className="pointer-events-none absolute inset-0 opacity-[0.35]"
           style={{
@@ -184,11 +185,12 @@ export default function CourseCatalogPage() {
             </Button>
           )}
         </div>
-      </div>
+      </Reveal>
 
       {/* Sticky Glass Search, Keywords, View Switcher & Category Pills */}
       <Card
         padding={false}
+        reveal={false}
         className="sticky top-16 z-20 bg-white/90 backdrop-blur-md shadow-card p-4 sm:p-5 space-y-3.5"
       >
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
@@ -405,11 +407,12 @@ export default function CourseCatalogPage() {
           {spotlightCourse && (
             <Link
               to={`/courses/${spotlightCourse._id}`}
-              className="group block animate-fade-in"
+              className="group block"
             >
               <Card
                 padding={false}
                 hover
+                revealDelay={0}
                 className="overflow-hidden border-brand-200/80 transition-all duration-200 hover:border-brand-300/90"
               >
                 <div className="grid grid-cols-1 lg:grid-cols-12">
@@ -502,7 +505,7 @@ export default function CourseCatalogPage() {
           {displayCourses.length > 0 &&
             (viewMode === 'grid' ? (
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {displayCourses.map((course) => {
+                {displayCourses.map((course, idx) => {
                   const levelColor = LEVEL_BADGE_MAP[course.level] || 'slate';
                   return (
                     <Link
@@ -513,6 +516,7 @@ export default function CourseCatalogPage() {
                       <Card
                         padding={false}
                         hover
+                        revealDelay={Math.min(idx, 8) * 75}
                         className="h-full overflow-hidden flex flex-col transition-all duration-200 hover:-translate-y-0.5 hover:border-brand-300/80"
                       >
                         <CourseCover
@@ -590,7 +594,7 @@ export default function CourseCatalogPage() {
               </div>
             ) : (
               <div className="space-y-4">
-                {displayCourses.map((course) => {
+                {displayCourses.map((course, idx) => {
                   const levelColor = LEVEL_BADGE_MAP[course.level] || 'slate';
                   return (
                     <Link
@@ -601,6 +605,7 @@ export default function CourseCatalogPage() {
                       <Card
                         padding={false}
                         hover
+                        revealDelay={Math.min(idx, 8) * 75}
                         className="overflow-hidden flex flex-col md:flex-row transition-all duration-200 hover:border-brand-300/80"
                       >
                         <CourseCover

@@ -33,6 +33,7 @@ import {
 } from '../../components/common/DataTable';
 import { EmptyState } from '../../components/common/EmptyState';
 import { PageHeader } from '../../components/common/PageHeader';
+import { Reveal } from '../../components/common/Reveal';
 import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
 import { useToast } from '../../hooks/useToast';
@@ -80,7 +81,7 @@ export default function InstructorDashboard() {
       />
 
       {/* Quick Actions Launchpad Banner */}
-      <div className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-white via-brand-50/40 to-indigo-50/50 p-4 sm:p-5 shadow-card">
+      <Reveal className="rounded-2xl border border-slate-200/80 bg-gradient-to-r from-white via-brand-50/40 to-indigo-50/50 p-4 sm:p-5 shadow-card">
         <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-6 w-6 items-center justify-center rounded-lg bg-brand-600 text-white shadow-xs">
@@ -147,7 +148,7 @@ export default function InstructorDashboard() {
             );
           })}
         </div>
-      </div>
+      </Reveal>
 
       {/* KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -183,7 +184,7 @@ export default function InstructorDashboard() {
 
       {/* Charts */}
       <div className="pt-6 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+        <Card revealDelay={0}>
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Course Completion & Quiz Scores (%)
@@ -216,7 +217,7 @@ export default function InstructorDashboard() {
           )}
         </Card>
 
-        <Card>
+        <Card revealDelay={90}>
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">
               14-Day Student Activity

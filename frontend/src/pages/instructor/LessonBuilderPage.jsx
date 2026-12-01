@@ -266,7 +266,11 @@ export default function LessonBuilderPage() {
               CONTENT_TYPE_META[lesson.contentType] || CONTENT_TYPE_META.article;
             const TypeIcon = typeMeta.icon;
             return (
-              <Card key={lesson._id} className="space-y-3">
+              <Card
+                key={lesson._id}
+                revealDelay={Math.min(idx, 8) * 65}
+                className="space-y-3"
+              >
                 <div className="flex flex-wrap items-start justify-between gap-3">
                   <div className="flex items-start gap-3">
                     <span

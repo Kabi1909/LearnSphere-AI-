@@ -31,7 +31,7 @@ export function Modal({
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidth} rounded-2xl bg-white shadow-modal border border-slate-200/90 overflow-hidden max-h-[90vh] flex flex-col animate-scale-in`}
+        className={`w-full ${maxWidth} rounded-2xl bg-white shadow-modal border border-slate-200/90 overflow-hidden max-h-[90vh] flex flex-col animate-reveal-scale`}
       >
         <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-100 bg-slate-50/50">
           <div className="min-w-0">

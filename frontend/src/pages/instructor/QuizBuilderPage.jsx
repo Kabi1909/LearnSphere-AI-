@@ -307,11 +307,15 @@ export default function QuizBuilderPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {quizzes.map((q) => {
+          {quizzes.map((q, idx) => {
             const diffMeta =
               DIFFICULTY_META[q.difficulty] || DIFFICULTY_META.medium;
             return (
-              <Card key={q._id} className="flex flex-wrap items-center justify-between gap-4">
+              <Card
+                key={q._id}
+                revealDelay={Math.min(idx, 8) * 75}
+                className="flex flex-wrap items-center justify-between gap-4"
+              >
                 <div>
                   <div className="flex flex-wrap items-center gap-2 mb-1.5">
                     <Badge color={q.isPublished ? 'emerald' : 'amber'}>

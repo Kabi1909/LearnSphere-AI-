@@ -1,7 +1,25 @@
-export function TableContainer({ children, className = '' }) {
+import { useReveal } from './Reveal';
+
+export function TableContainer({
+  children,
+  className = '',
+  reveal = true,
+  revealDelay,
+}) {
+  const {
+    ref,
+    className: revealClassName,
+    style: revealStyle,
+  } = useReveal({
+    delay: revealDelay,
+    enabled: reveal,
+  });
+
   return (
     <div
-      className={`rounded-xl border border-slate-200/80 bg-white shadow-card overflow-hidden ${className}`}
+      ref={ref}
+      style={revealStyle}
+      className={`rounded-xl border border-slate-200/80 bg-white shadow-card overflow-hidden ${revealClassName} ${className}`}
     >
       <div className="overflow-x-auto">{children}</div>
     </div>

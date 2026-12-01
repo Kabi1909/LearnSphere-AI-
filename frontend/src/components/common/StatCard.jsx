@@ -1,3 +1,5 @@
+import { useReveal } from './Reveal';
+
 const ACCENT_STYLES = {
   brand: {
     topBorder: 'border-t-[3px] border-t-brand-500',
@@ -46,12 +48,15 @@ export function StatCard({
   trend,
 }) {
   const palette = ACCENT_STYLES[accent] || ACCENT_STYLES.brand;
+  const motion = useReveal();
   const isNegativeTrend =
     typeof trend === 'string' && trend.trim().startsWith('-');
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-2xl border border-slate-200/95 bg-white p-5 shadow-xs transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-[0_10px_24px_-8px_rgba(79,70,229,0.12)] flex items-start justify-between gap-4 ${palette.topBorder}`}
+      ref={motion.ref}
+      style={motion.style}
+      className={`group relative overflow-hidden rounded-2xl border border-slate-200/95 bg-white p-5 shadow-xs transition-all duration-300 ease-out hover:-translate-y-0.5 hover:border-brand-300/80 hover:shadow-[0_10px_24px_-8px_rgba(79,70,229,0.12)] flex items-start justify-between gap-4 ${palette.topBorder} ${motion.className}`}
     >
       <div
         className={`pointer-events-none absolute -top-8 -right-8 h-24 w-24 rounded-full blur-2xl opacity-75 transition-opacity duration-300 group-hover:opacity-100 ${palette.glow}`}

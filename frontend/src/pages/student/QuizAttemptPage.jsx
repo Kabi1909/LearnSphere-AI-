@@ -226,61 +226,63 @@ export default function QuizAttemptPage() {
 
       {/* Active Question Card */}
       <Card className="space-y-6">
-        <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
-          <Badge color="brand">
-            Question {currentIdx + 1} of {quiz.questions.length}
-          </Badge>
-          <span className="text-xs font-semibold text-slate-500 tabular-nums">
-            {question.points} point{question.points > 1 ? 's' : ''}
-          </span>
-        </div>
+        <div key={question._id} className="space-y-6 animate-reveal-up">
+          <div className="flex items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <Badge color="brand">
+              Question {currentIdx + 1} of {quiz.questions.length}
+            </Badge>
+            <span className="text-xs font-semibold text-slate-500 tabular-nums">
+              {question.points} point{question.points > 1 ? 's' : ''}
+            </span>
+          </div>
 
-        <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
-          {question.questionText}
-        </h2>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+            {question.questionText}
+          </h2>
 
-        <div className="space-y-2.5">
-          {question.options.map((option, optIdx) => {
-            const selected = answers[question._id] === optIdx;
-            const letter = String.fromCharCode(65 + optIdx);
-            return (
-              <button
-                key={optIdx}
-                type="button"
-                onClick={() =>
-                  setAnswers((prev) => ({ ...prev, [question._id]: optIdx }))
-                }
-                className={`group w-full text-left rounded-xl border px-4 py-3.5 text-sm transition-all flex items-center gap-3.5 ${
-                  selected
-                    ? 'border-brand-500 bg-brand-50/70 text-brand-950 font-medium ring-2 ring-brand-500/20 shadow-xs'
-                    : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/80'
-                }`}
-              >
-                <span
-                  className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors ${
+          <div className="space-y-2.5">
+            {question.options.map((option, optIdx) => {
+              const selected = answers[question._id] === optIdx;
+              const letter = String.fromCharCode(65 + optIdx);
+              return (
+                <button
+                  key={optIdx}
+                  type="button"
+                  onClick={() =>
+                    setAnswers((prev) => ({ ...prev, [question._id]: optIdx }))
+                  }
+                  className={`group w-full text-left rounded-xl border px-4 py-3.5 text-sm transition-all flex items-center gap-3.5 ${
                     selected
-                      ? 'border-brand-600 bg-brand-600 text-white'
-                      : 'border-slate-300 bg-slate-50 text-slate-600'
+                      ? 'border-brand-500 bg-brand-50/70 text-brand-950 font-medium ring-2 ring-brand-500/20 shadow-xs'
+                      : 'border-slate-200/90 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50/80'
                   }`}
                 >
-                  {letter}
-                </span>
-                <span className="flex-1 leading-relaxed">{option}</span>
-                <div className="flex items-center gap-2 shrink-0">
-                  <kbd
-                    className={`hidden sm:inline-flex h-5 min-w-[20px] items-center justify-center rounded border px-1 font-mono text-[10px] font-semibold transition-colors ${
+                  <span
+                    className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold transition-colors ${
                       selected
-                        ? 'border-brand-300 bg-white text-brand-700'
-                        : 'border-slate-200 bg-slate-50 text-slate-400 group-hover:text-slate-600'
+                        ? 'border-brand-600 bg-brand-600 text-white'
+                        : 'border-slate-300 bg-slate-50 text-slate-600'
                     }`}
                   >
-                    {optIdx + 1}
-                  </kbd>
-                  {selected && <CheckCircle2 className="w-4 h-4 text-brand-600" />}
-                </div>
-              </button>
-            );
-          })}
+                    {letter}
+                  </span>
+                  <span className="flex-1 leading-relaxed">{option}</span>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <kbd
+                      className={`hidden sm:inline-flex h-5 min-w-[20px] items-center justify-center rounded border px-1 font-mono text-[10px] font-semibold transition-colors ${
+                        selected
+                          ? 'border-brand-300 bg-white text-brand-700'
+                          : 'border-slate-200 bg-slate-50 text-slate-400 group-hover:text-slate-600'
+                      }`}
+                    >
+                      {optIdx + 1}
+                    </kbd>
+                    {selected && <CheckCircle2 className="w-4 h-4 text-brand-600" />}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">

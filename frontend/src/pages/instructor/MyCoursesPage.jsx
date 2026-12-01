@@ -186,11 +186,12 @@ export default function MyCoursesPage() {
         />
       ) : (
         <div className="grid grid-cols-1 gap-4">
-          {visibleCourses.map((course) => (
+          {visibleCourses.map((course, idx) => (
             <Card
               key={course._id}
               padding={false}
               hover
+              revealDelay={Math.min(idx, 8) * 75}
               className="group overflow-hidden flex flex-col md:flex-row"
             >
               <CourseCover

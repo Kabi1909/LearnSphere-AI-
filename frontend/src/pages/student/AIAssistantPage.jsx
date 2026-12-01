@@ -216,7 +216,12 @@ export default function AIAssistantPage() {
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 h-[calc(100vh-13.5rem)] min-h-[540px]">
         {/* Sessions Sidebar with Search Filter */}
-        <Card padding={false} className="lg:col-span-4 flex flex-col overflow-hidden">
+        <Card
+          padding={false}
+          reveal={false}
+          style={{ animationDelay: '0ms' }}
+          className="lg:col-span-4 flex flex-col overflow-hidden animate-reveal-up"
+        >
           <div className="p-3.5 border-b border-slate-100 space-y-2.5 bg-slate-50/80">
             <select
               value={selectedCourseId}
@@ -295,7 +300,12 @@ export default function AIAssistantPage() {
         </Card>
 
         {/* Chat Workspace */}
-        <Card padding={false} className="lg:col-span-8 flex flex-col overflow-hidden">
+        <Card
+          padding={false}
+          reveal={false}
+          style={{ animationDelay: '80ms' }}
+          className="lg:col-span-8 flex flex-col overflow-hidden animate-reveal-up"
+        >
           <div className="px-5 py-3.5 border-b border-slate-100 bg-white flex items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-brand-500 to-violet-600 text-white shadow-xs">

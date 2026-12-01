@@ -268,6 +268,7 @@ export default function CourseEditorPage() {
 
           <Card
             padding={false}
+            revealDelay={90}
             className="group overflow-hidden border-slate-200/90 shadow-card"
           >
             <CourseCover

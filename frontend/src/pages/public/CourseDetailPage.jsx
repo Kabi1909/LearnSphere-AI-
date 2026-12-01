@@ -29,6 +29,7 @@ import { EmptyState } from '../../components/common/EmptyState';
 import { MarkdownText } from '../../components/common/MarkdownText';
 import { Modal } from '../../components/common/Modal';
 import { ProgressBar } from '../../components/common/ProgressBar';
+import { Reveal } from '../../components/common/Reveal';
 import { PageDetailSkeleton } from '../../components/common/Skeleton';
 import { useAuth } from '../../hooks/useAuth';
 import { useNotifications } from '../../hooks/useNotifications';
@@ -245,7 +246,7 @@ export default function CourseDetailPage() {
       </Link>
 
       {/* High-Contrast Dark Slate / Indigo Course Hero Banner */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-indigo-950 text-white shadow-modal">
+      <Reveal className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-indigo-950 text-white shadow-modal">
         <div
           className="pointer-events-none absolute inset-0 opacity-15"
           style={{
@@ -335,7 +336,7 @@ export default function CourseDetailPage() {
             iconSize="w-14 h-14"
           />
         </div>
-      </div>
+      </Reveal>
 
       {/* Main Content + Sticky White "What's Included" Enrollment Sidebar */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -405,11 +406,12 @@ export default function CourseDetailPage() {
               />
             ) : (
               <div className="space-y-3">
-                {groupedModules.map((mod) => {
+                {groupedModules.map((mod, idx) => {
                   const isOpen = openModules[mod.title] !== false;
                   return (
-                    <div
+                    <Reveal
                       key={mod.title}
+                      delay={Math.min(idx, 8) * 65}
                       className="rounded-xl border border-slate-200/80 overflow-hidden bg-white"
                     >
                       <button
@@ -486,7 +488,7 @@ export default function CourseDetailPage() {
                           ))}
                         </div>
                       )}
-                    </div>
+                    </Reveal>
                   );
                 })}
               </div>
@@ -495,7 +497,10 @@ export default function CourseDetailPage() {
         </div>
 
         {/* Right: Sticky White "What's Included" Enrollment Summary Card */}
-        <Card className="lg:col-span-4 lg:sticky lg:top-24 space-y-5 border-t-4 border-t-brand-600 shadow-card">
+        <Card
+          reveal={false}
+          className="lg:col-span-4 lg:sticky lg:top-24 space-y-5 border-t-4 border-t-brand-600 shadow-card"
+        >
           <div className="flex items-center justify-between gap-2">
             <div>
               <p className="text-xs font-semibold uppercase tracking-wider text-slate-400">

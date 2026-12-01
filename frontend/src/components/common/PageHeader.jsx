@@ -11,7 +11,7 @@ export function PageHeader({
   className = '',
 }) {
   return (
-    <div className={`space-y-2 ${className}`}>
+    <div className={`space-y-2 animate-reveal-up ${className}`}>
       {backTo && (
         <Link
           to={backTo}

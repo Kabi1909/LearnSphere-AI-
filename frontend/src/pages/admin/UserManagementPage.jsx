@@ -31,6 +31,7 @@ import {
 import { EmptyState } from '../../components/common/EmptyState';
 import { ConfirmDialog, Modal } from '../../components/common/Modal';
 import { PageHeader } from '../../components/common/PageHeader';
+import { Reveal } from '../../components/common/Reveal';
 import { Skeleton, TableSkeleton } from '../../components/common/Skeleton';
 import { useAuth } from '../../hooks/useAuth';
 import { useDebounce } from '../../hooks/useDebounce';
@@ -247,7 +248,7 @@ export default function UserManagementPage() {
 
       {/* Compact Role Overview Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {ROLE_OVERVIEW_CARDS.map((card) => {
+        {ROLE_OVERVIEW_CARDS.map((card, idx) => {
           const Icon = card.icon;
           const isActiveFilter = role === card.key;
           const displayCount =
@@ -256,46 +257,47 @@ export default function UserManagementPage() {
               : users.filter((u) => u.role === card.key).length;
 
           return (
-            <button
-              key={card.key}
-              type="button"
-              onClick={() => {
-                setPage(1);
-                setRole((prev) => (prev === card.key ? 'all' : card.key));
-              }}
-              aria-pressed={isActiveFilter}
-              className={`group text-left rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover flex items-center justify-between gap-4 ${
-                isActiveFilter
-                  ? card.activeRing
-                  : 'border-slate-200/85 hover:border-slate-300'
-              }`}
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-2">
-                  <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                    {card.label}
-                  </p>
-                  {isActiveFilter && (
-                    <span className="rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">
-                      Filtered
-                    </span>
-                  )}
-                </div>
-                <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
-                  {displayCount}
-                </p>
-                <p className="mt-0.5 text-xs text-slate-500 truncate">
-                  {card.description}
-                </p>
-              </div>
-              <div
-                className={`rounded-xl p-1 ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 shrink-0 ${card.iconBox}`}
+            <Reveal key={card.key} delay={idx * 75} className="h-full">
+              <button
+                type="button"
+                onClick={() => {
+                  setPage(1);
+                  setRole((prev) => (prev === card.key ? 'all' : card.key));
+                }}
+                aria-pressed={isActiveFilter}
+                className={`group w-full h-full text-left rounded-2xl border bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-card-hover flex items-center justify-between gap-4 ${
+                  isActiveFilter
+                    ? card.activeRing
+                    : 'border-slate-200/85 hover:border-slate-300'
+                }`}
               >
-                <div className={`rounded-lg p-2 bg-white/75 ring-1 ring-inset ${card.innerRing}`}>
-                  <Icon className="w-5 h-5" />
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                      {card.label}
+                    </p>
+                    {isActiveFilter && (
+                      <span className="rounded-full bg-slate-900 px-1.5 py-0.5 text-[10px] font-semibold text-white">
+                        Filtered
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 tabular-nums">
+                    {displayCount}
+                  </p>
+                  <p className="mt-0.5 text-xs text-slate-500 truncate">
+                    {card.description}
+                  </p>
                 </div>
-              </div>
-            </button>
+                <div
+                  className={`rounded-xl p-1 ring-1 ring-inset transition-transform duration-200 group-hover:scale-105 shrink-0 ${card.iconBox}`}
+                >
+                  <div className={`rounded-lg p-2 bg-white/75 ring-1 ring-inset ${card.innerRing}`}>
+                    <Icon className="w-5 h-5" />
+                  </div>
+                </div>
+              </button>
+            </Reveal>
           );
         })}
       </div>

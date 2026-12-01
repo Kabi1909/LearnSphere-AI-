@@ -132,16 +132,25 @@ export default function RegisterPage() {
         </Link>
 
         <div className="relative z-10 max-w-lg space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-brand-200 backdrop-blur">
+          <div
+            style={{ animationDelay: '0ms' }}
+            className="animate-reveal-up inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-medium text-brand-200 backdrop-blur"
+          >
             <Sparkles className="w-3.5 h-3.5 text-brand-300" />
             Free to start · Instant workspace access
           </div>
-          <h2 className="text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight">
+          <h2
+            style={{ animationDelay: '80ms' }}
+            className="animate-reveal-up text-3xl xl:text-4xl font-extrabold tracking-tight leading-tight"
+          >
             Build skills faster or launch your own AI-enhanced courses.
           </h2>
 
           {/* Dynamic Glassmorphic Role Capability Snapshot */}
-          <div className="rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md shadow-xl space-y-3.5">
+          <div
+            style={{ animationDelay: '160ms' }}
+            className="animate-reveal-up rounded-2xl border border-white/15 bg-white/10 p-5 backdrop-blur-md shadow-xl space-y-3.5"
+          >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <div className="rounded-xl bg-brand-500/30 p-2 text-brand-200 ring-1 ring-white/20">
@@ -220,7 +229,10 @@ export default function RegisterPage() {
             </Link>
           </div>
 
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-7 sm:p-8 shadow-card">
+          <div
+            style={{ animationDelay: '80ms' }}
+            className="animate-reveal-scale rounded-2xl border border-slate-200/80 bg-white p-7 sm:p-8 shadow-card"
+          >
             <div className="mb-5">
               <h1 className="text-2xl font-bold tracking-tight text-slate-900">
                 Create your account

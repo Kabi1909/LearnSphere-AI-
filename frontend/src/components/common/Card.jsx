@@ -1,3 +1,5 @@
+import { useReveal } from './Reveal';
+
 const VARIANT_CLASSES = {
   default: 'border border-slate-200/85 bg-white',
   gradient:
@@ -21,17 +23,24 @@ export function Card({
   hover = false,
   variant = 'default',
   accent,
+  reveal = true,
+  revealDelay,
+  style,
   ...props
 }) {
+  const motion = useReveal({ delay: revealDelay, enabled: reveal });
+
   return (
     <div
+      ref={motion.ref}
+      style={{ ...motion.style, ...style }}
       className={`rounded-2xl shadow-[0_1px_2px_rgba(15,23,42,0.04),inset_0_1px_0_rgba(255,255,255,0.9)] ${
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.default
       } ${accent ? ACCENT_CLASSES[accent] || '' : ''} ${
         hover
           ? 'transition-all duration-300 ease-out hover:-translate-y-1 hover:border-brand-300/80 hover:shadow-[0_12px_28px_-8px_rgba(79,70,229,0.14)]'
           : ''
-      } ${padding ? 'p-5 sm:p-6' : ''} ${className}`}
+      } ${padding ? 'p-5 sm:p-6' : ''} ${motion.className} ${className}`}
       {...props}
     >
       {children}

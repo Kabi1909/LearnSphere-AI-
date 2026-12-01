@@ -39,6 +39,7 @@ import {
 } from '../../components/common/DataTable';
 import { EmptyState } from '../../components/common/EmptyState';
 import { Input, Textarea } from '../../components/common/Input';
+import { Reveal } from '../../components/common/Reveal';
 import { DashboardSkeleton } from '../../components/common/Skeleton';
 import { StatCard } from '../../components/common/StatCard';
 import { useAuth } from '../../hooks/useAuth';
@@ -163,7 +164,7 @@ export default function AdminDashboard() {
   return (
     <div className="space-y-6">
       {/* Executive Welcome Banner with Live Platform Health Pills */}
-      <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-indigo-950 p-6 sm:p-7 text-white shadow-card">
+      <Reveal className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-slate-900 via-brand-950 to-indigo-950 p-6 sm:p-7 text-white shadow-card">
         <div
           className="absolute inset-0 opacity-15 pointer-events-none"
           style={{
@@ -300,7 +301,7 @@ export default function AdminDashboard() {
             </div>
           </div>
         </div>
-      </div>
+      </Reveal>
 
       {/* KPI Row */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -360,7 +361,7 @@ export default function AdminDashboard() {
 
       {/* Charts */}
       <div className="pt-6 border-t border-slate-200/70 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
+        <Card revealDelay={0} className="lg:col-span-2">
           <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
             <div>
               <h2 className="text-base font-bold text-slate-900">
@@ -398,7 +399,7 @@ export default function AdminDashboard() {
           <ActivityAreaChart data={visibleActivityTrend} series={ACTIVITY_SERIES} />
         </Card>
 
-        <Card>
+        <Card revealDelay={90}>
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">Users by Role</h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -410,7 +411,7 @@ export default function AdminDashboard() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <Card>
+        <Card revealDelay={0}>
           <div className="mb-4">
             <h2 className="text-base font-bold text-slate-900">
               Courses & Enrollments by Category
@@ -427,7 +428,7 @@ export default function AdminDashboard() {
         </Card>
 
         {/* Platform Announcement */}
-        <Card>
+        <Card revealDelay={90}>
           <div className="flex items-start gap-3 mb-4">
             <div className="rounded-xl bg-brand-50 p-2.5 text-brand-600 ring-1 ring-inset ring-brand-200/70">
               <Megaphone className="w-5 h-5" />

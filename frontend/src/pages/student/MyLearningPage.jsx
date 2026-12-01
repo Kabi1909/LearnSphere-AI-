@@ -128,7 +128,7 @@ export default function MyLearningPage() {
         />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {filtered.map((enr) => {
+          {filtered.map((enr, idx) => {
             const c = enr.courseId;
             const isCompleted =
               enr.status === 'completed' || enr.progressPercent === 100;
@@ -138,6 +138,7 @@ export default function MyLearningPage() {
                 key={enr._id}
                 padding={false}
                 hover
+                revealDelay={Math.min(idx, 8) * 80}
                 className="group overflow-hidden flex flex-col transition-transform duration-200 hover:-translate-y-0.5"
               >
                 <CourseCover

@@ -45,6 +45,59 @@
   }
 }
 
+/* ---------- Scroll-reveal & entrance motion ---------- */
+/* Hidden state before an element enters the viewport */
+.reveal-hidden {
+  opacity: 0;
+}
+
+/* Cascading row entrance (first 12 rows only). Backwards fill-mode means no
+   transform persists once finished, so sticky/hover behaviour is unaffected. */
+@keyframes row-in {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.saas-table tbody tr:nth-child(-n + 12) {
+  animation: row-in 380ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+}
+.saas-table tbody tr:nth-child(1) { animation-delay: 0ms; }
+.saas-table tbody tr:nth-child(2) { animation-delay: 30ms; }
+.saas-table tbody tr:nth-child(3) { animation-delay: 60ms; }
+.saas-table tbody tr:nth-child(4) { animation-delay: 90ms; }
+.saas-table tbody tr:nth-child(5) { animation-delay: 120ms; }
+.saas-table tbody tr:nth-child(6) { animation-delay: 150ms; }
+.saas-table tbody tr:nth-child(7) { animation-delay: 180ms; }
+.saas-table tbody tr:nth-child(8) { animation-delay: 210ms; }
+.saas-table tbody tr:nth-child(9) { animation-delay: 240ms; }
+.saas-table tbody tr:nth-child(10) { animation-delay: 270ms; }
+.saas-table tbody tr:nth-child(11) { animation-delay: 300ms; }
+.saas-table tbody tr:nth-child(12) { animation-delay: 330ms; }
+
+/* Accessibility: disable all movement for reduced-motion users */
+@media (prefers-reduced-motion: reduce) {
+  .reveal-hidden {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .animate-reveal-up,
+  .animate-reveal-scale,
+  .animate-page-enter,
+  .animate-fade-in,
+  .animate-scale-in,
+  .animate-slide-up,
+  .saas-table tbody tr {
+    animation: none !important;
+  }
+}
+
 /* Refined custom scrollbar */
 ::-webkit-scrollbar {
   width: 6px;

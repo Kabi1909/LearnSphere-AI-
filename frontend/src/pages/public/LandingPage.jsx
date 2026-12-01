@@ -27,6 +27,7 @@ import { Card } from '../../components/common/Card';
 import { CourseCover } from '../../components/common/CourseCover';
 import { CardGridSkeleton } from '../../components/common/Skeleton';
 import { PublicNavbar } from '../../components/layout/PublicNavbar';
+import { Reveal } from '../../components/common/Reveal';
 import { useAuth } from '../../hooks/useAuth';
 import { ROLE_HOME_ROUTES } from '../../utils/constants';
 import { formatDuration, getInitials } from '../../utils/formatters';
@@ -233,8 +234,11 @@ export default function LandingPage() {
         <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16 lg:py-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
             {/* Left Copy */}
-            <div className="lg:col-span-6 space-y-6 animate-slide-up">
-              <div className="inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] backdrop-blur">
+            <div className="lg:col-span-6 space-y-6">
+              <div
+                style={{ animationDelay: '0ms' }}
+                className="animate-reveal-up inline-flex items-center gap-2 rounded-full border border-brand-200/80 bg-white/95 px-3.5 py-1.5 text-xs font-semibold text-brand-700 shadow-[0_1px_2px_rgba(15,23,42,0.05)] backdrop-blur"
+              >
                 <span className="relative flex h-2 w-2" aria-hidden="true">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
                   <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
@@ -243,18 +247,27 @@ export default function LandingPage() {
                 Powered by Google Gemini AI & Modern MERN
               </div>
 
-              <h1 className="text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-900 leading-[1.08]">
+              <h1
+                style={{ animationDelay: '90ms' }}
+                className="animate-reveal-up text-4xl sm:text-5xl lg:text-[3.35rem] font-extrabold tracking-tight text-slate-900 leading-[1.08]"
+              >
                 The AI-Native LMS for{' '}
                 <span className="bg-gradient-to-r from-brand-600 via-indigo-600 to-sky-600 bg-clip-text text-transparent">
                   Smarter Learning
                 </span>
               </h1>
 
-              <p className="text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl">
+              <p
+                style={{ animationDelay: '180ms' }}
+                className="animate-reveal-up text-base sm:text-lg text-slate-700 leading-relaxed max-w-xl"
+              >
                 Deliver structured courses, generate quizzes with Gemini AI, auto-grade assessments on the server, and guide every learner with a lesson-grounded AI Tutor.
               </p>
 
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div
+                style={{ animationDelay: '270ms' }}
+                className="animate-reveal-up flex flex-wrap items-center gap-3 pt-1"
+              >
                 {isAuthenticated ? (
                   <Link to={ROLE_HOME_ROUTES[user.role] || '/courses'}>
                     <Button size="lg">
@@ -279,7 +292,10 @@ export default function LandingPage() {
                 )}
               </div>
 
-              <div className="flex flex-wrap items-center gap-2.5 pt-2">
+              <div
+                style={{ animationDelay: '360ms' }}
+                className="animate-reveal-up flex flex-wrap items-center gap-2.5 pt-2"
+              >
                 {[
                   '3 Dedicated Role Workspaces',
                   'Context-Grounded AI Tutor',
@@ -297,7 +313,10 @@ export default function LandingPage() {
             </div>
 
             {/* Right Interactive 3-Tab SaaS Product Preview Window */}
-            <div className="lg:col-span-6 space-y-3 animate-slide-up">
+            <div
+              style={{ animationDelay: '200ms' }}
+              className="lg:col-span-6 space-y-3 animate-reveal-scale"
+            >
               {/* Interactive Tab Switcher */}
               <div className="inline-flex w-full sm:w-auto rounded-xl border border-slate-200/90 bg-white/95 backdrop-blur p-1 shadow-[0_1px_2px_rgba(15,23,42,0.05)]">
                 {PREVIEW_TABS.map((tab) => {
@@ -321,26 +340,10 @@ export default function LandingPage() {
                 })}
               </div>
 
-              {/* Preview Window Frame + Outer Frosted Glass Bezel + Floating Telemetry Badges */}
+              {/* Preview Window Frame + Outer Frosted Glass Bezel */}
               <div className="relative">
                 <div className="pointer-events-none absolute -top-10 -right-10 h-60 w-60 rounded-full bg-brand-400/20 blur-3xl" />
                 <div className="pointer-events-none absolute -bottom-10 -left-10 h-56 w-56 rounded-full bg-sky-400/25 blur-3xl" />
-
-                {/* Floating Glass Badge 1: Middle-Right Edge (never overlaps tab bar or browser header) */}
-                <div className="hidden xl:flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute top-1/2 -right-5 -translate-y-1/2 z-20 pointer-events-none">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
-                    <Zap className="w-3 h-3" />
-                  </span>
-                  <span>⚡ Server-Side Auto-Grading</span>
-                </div>
-
-                {/* Floating Glass Badge 2: Bottom-Left Corner */}
-                <div className="hidden sm:flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-2 text-xs font-semibold text-slate-800 shadow-lg absolute -bottom-5 -left-5 z-20 pointer-events-none">
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-600">
-                    <Sparkles className="w-3 h-3" />
-                  </span>
-                  <span>✦ Lesson-Grounded Gemini AI</span>
-                </div>
 
                 {/* Outer Frosted Glass Bezel */}
                 <div className="relative rounded-3xl bg-white/60 p-2 backdrop-blur-md ring-1 ring-slate-900/10 shadow-[0_25px_65px_-15px_rgba(30,27,75,0.18)]">
@@ -581,6 +584,23 @@ export default function LandingPage() {
                   </div>
                 </div>
               </div>
+
+              {/* Glass Telemetry Badges (docked cleanly below bezel — zero overlap or clipping) */}
+              <div className="relative z-20 flex flex-wrap items-center justify-between gap-2.5 px-1 pt-0.5">
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.14)]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-brand-100 text-brand-600 shrink-0">
+                    <Sparkles className="w-3 h-3" />
+                  </span>
+                  <span>Lesson-Grounded Gemini AI</span>
+                </div>
+
+                <div className="inline-flex items-center gap-2 rounded-full bg-white/95 backdrop-blur-md border border-slate-200/90 px-3.5 py-1.5 text-xs font-semibold text-slate-800 shadow-[0_6px_18px_-6px_rgba(15,23,42,0.14)]">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shrink-0">
+                    <Zap className="w-3 h-3" />
+                  </span>
+                  <span>Server-Side Auto-Grading</span>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -589,7 +609,7 @@ export default function LandingPage() {
       {/* High-Contrast Dark Slate Platform Highlights Banner */}
       <section className="bg-[#F8FAFC] w-full">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-8 pb-2">
-          <div className="relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800/90 p-4 sm:p-5 text-white shadow-lg">
+          <Reveal className="relative overflow-hidden rounded-2xl bg-slate-900 border border-slate-800/90 p-4 sm:p-5 text-white shadow-lg">
             <div
               className="pointer-events-none absolute inset-0 opacity-[0.12]"
               style={{
@@ -624,21 +644,21 @@ export default function LandingPage() {
                 );
               })}
             </div>
-          </div>
+          </Reveal>
         </div>
       </section>
 
       {/* 3-Step "How It Works" Visual Strip */}
       <section className="bg-[#F8FAFC] w-full">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
-          <div className="text-center max-w-2xl mx-auto mb-10">
+          <Reveal className="text-center max-w-2xl mx-auto mb-10">
             <Badge color="sky" className="mb-3 font-semibold">
               How It Works
             </Badge>
             <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900">
               From enrollment to mastery in three steps
             </h2>
-          </div>
+          </Reveal>
 
           <div className="relative grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Desktop horizontal connector line */}
@@ -647,12 +667,13 @@ export default function LandingPage() {
               aria-hidden="true"
             />
 
-            {HOW_IT_WORKS.map((item) => {
+            {HOW_IT_WORKS.map((item, idx) => {
               const Icon = item.icon;
               return (
                 <Card
                   key={item.step}
                   hover
+                  revealDelay={idx * 85}
                   className={`relative text-center flex flex-col items-center pt-8 ${ELEVATED_CARD_CLASS}`}
                 >
                   <span className="absolute top-4 left-4 inline-flex h-7 min-w-[2rem] items-center justify-center rounded-lg bg-slate-900 px-2 text-[11px] font-bold text-white shadow-xs tabular-nums">
@@ -682,7 +703,7 @@ export default function LandingPage() {
         className="bg-white border-y border-slate-200/70 w-full"
       >
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center max-w-2xl mx-auto mb-12">
+          <Reveal className="text-center max-w-2xl mx-auto mb-12">
             <Badge color="brand" className="mb-3 font-semibold">
               Platform Capabilities
             </Badge>
@@ -692,12 +713,13 @@ export default function LandingPage() {
             <p className="mt-2.5 text-sm sm:text-base text-slate-600">
               Clean workflows tailored for Students, Instructors, and Administrators in one cohesive workspace.
             </p>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
             <Card
               padding={false}
               hover
+              revealDelay={0}
               className={`group lg:col-span-7 overflow-hidden flex flex-col justify-between bg-gradient-to-br from-white to-brand-50/40 ${ELEVATED_CARD_CLASS}`}
             >
               <div>
@@ -743,6 +765,7 @@ export default function LandingPage() {
             <Card
               padding={false}
               hover
+              revealDelay={85}
               className={`group lg:col-span-5 overflow-hidden flex flex-col justify-between ${ELEVATED_CARD_CLASS}`}
             >
               <div>
@@ -779,6 +802,7 @@ export default function LandingPage() {
             <Card
               padding={false}
               hover
+              revealDelay={170}
               className={`group lg:col-span-5 overflow-hidden flex flex-col justify-between ${ELEVATED_CARD_CLASS}`}
             >
               <div>
@@ -809,6 +833,7 @@ export default function LandingPage() {
             <Card
               padding={false}
               hover
+              revealDelay={255}
               className={`group lg:col-span-7 overflow-hidden flex flex-col justify-between ${ELEVATED_CARD_CLASS}`}
             >
               <div>
@@ -882,13 +907,14 @@ export default function LandingPage() {
                   'Platform-wide KPIs & broadcast announcements',
                 ],
               },
-            ].map((card) => {
+            ].map((card, idx) => {
               const Icon = card.icon;
               return (
                 <Card
                   key={card.role}
                   padding={false}
                   hover
+                  revealDelay={idx * 85}
                   className={`group overflow-hidden border-t-4 flex flex-col ${ELEVATED_CARD_CLASS} ${card.borderTop}`}
                 >
                   <div className="relative h-36 w-full overflow-hidden border-b border-slate-100 bg-slate-50">
@@ -942,7 +968,7 @@ export default function LandingPage() {
       {/* Curated Learning Tracks Strip */}
       <section className="bg-[#F8FAFC] w-full">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-14">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-6">
             <div>
               <Badge color="brand" className="mb-2 font-semibold">
                 Curated Paths
@@ -961,16 +987,17 @@ export default function LandingPage() {
               Browse All Categories
               <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5" />
             </Link>
-          </div>
+          </Reveal>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
-            {LEARNING_TRACKS.map((track) => {
+            {LEARNING_TRACKS.map((track, idx) => {
               const Icon = track.icon;
               return (
                 <Link key={track.title} to={track.to} className="group block">
                   <Card
                     padding={false}
                     hover
+                    revealDelay={idx * 85}
                     className={`h-full flex flex-col justify-between overflow-hidden ${ELEVATED_CARD_CLASS}`}
                   >
                     <div className="p-5 space-y-4">
@@ -1008,7 +1035,7 @@ export default function LandingPage() {
       {/* Featured Courses (Live MongoDB Data) */}
       <section className="bg-white border-y border-slate-200/70 w-full">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
-          <div className="flex flex-wrap items-end justify-between gap-4 mb-8">
+          <Reveal className="flex flex-wrap items-end justify-between gap-4 mb-8">
             <div>
               <Badge color="emerald" className="mb-2 font-semibold">
                 Live Catalog
@@ -1026,17 +1053,18 @@ export default function LandingPage() {
                 <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </Link>
-          </div>
+          </Reveal>
 
           {loadingCourses ? (
             <CardGridSkeleton count={3} />
           ) : featuredCourses.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 animate-fade-in">
-              {featuredCourses.map((course) => (
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {featuredCourses.map((course, idx) => (
                 <Link key={course._id} to={`/courses/${course._id}`} className="group block">
                   <Card
                     padding={false}
                     hover
+                    revealDelay={idx * 85}
                     className={`overflow-hidden h-full flex flex-col ${ELEVATED_CARD_CLASS}`}
                   >
                     <CourseCover
@@ -1110,7 +1138,7 @@ export default function LandingPage() {
       {/* Interactive FAQ Accordion */}
       <section className="bg-[#F8FAFC] w-full">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 py-16">
-          <div className="text-center mb-8">
+          <Reveal className="text-center mb-8">
             <Badge color="purple" className="mb-2.5 font-semibold">
               FAQ
             </Badge>
@@ -1120,14 +1148,15 @@ export default function LandingPage() {
             <p className="mt-1.5 text-sm text-slate-600">
               Architecture, security, and AI capabilities at a glance
             </p>
-          </div>
+          </Reveal>
 
           <div className="space-y-3">
             {FAQ_ITEMS.map((item, idx) => {
               const isOpen = openFaqIdx === idx;
               return (
-                <div
+                <Reveal
                   key={item.question}
+                  delay={idx * 80}
                   className={`rounded-2xl border bg-white overflow-hidden transition-all duration-200 shadow-[0_1px_2px_rgba(15,23,42,0.04)] ${
                     isOpen
                       ? 'border-brand-200/90 border-l-4 border-l-brand-600 shadow-card-hover'
@@ -1162,7 +1191,7 @@ export default function LandingPage() {
                       {item.answer}
                     </div>
                   )}
-                </div>
+                </Reveal>
               );
             })}
           </div>
@@ -1171,7 +1200,10 @@ export default function LandingPage() {
 
       {/* Bold Gradient Bottom CTA Banner */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-20 w-full">
-        <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-700 to-slate-900 px-6 py-12 sm:px-12 sm:py-16 text-white shadow-modal">
+        <Reveal
+          variant="scale"
+          className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-brand-600 via-indigo-700 to-slate-900 px-6 py-12 sm:px-12 sm:py-16 text-white shadow-modal"
+        >
           <div
             className="pointer-events-none absolute inset-0 opacity-15"
             style={{
@@ -1223,7 +1255,7 @@ export default function LandingPage() {
               )}
             </div>
           </div>
-        </div>
+        </Reveal>
       </section>
 
       {/* 3-Column SaaS Footer */}
